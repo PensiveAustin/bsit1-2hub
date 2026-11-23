@@ -5,15 +5,23 @@ const D={ann:ANN,ev:EV,rem:REM,quiz:QUIZ_URL};
 if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}}
 const fmtT=t=>{if(!t)return"";const[h,m]=String(t).split(":").map(Number),ap=h>=12?"PM":"AM";return `${h%12||12}:${pad(m)} ${ap}`};
 const fmtPosted=iso=>{try{return new Date(iso).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"})}catch(e){return""}};
+const rel=iso=>{const n=Math.round((new Date(iso+"T00:00")-new Date(todayISO()+"T00:00"))/864e5);return n<0?"":n==0?"Today":n==1?"Tomorrow":"in "+n+" days"};
 const fmt=iso=>new Date(iso+"T00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric"});
 const TC={Important:"",Class:"b",Event:"g"};
 let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
 const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
-const evHTML=e=>`<div class="it"><span class="tag ${e.k=="ev"?"b":""}">${fmt(e.d)}</span><h3>${esc(e.h)}</h3><p class="mut" style="font-size:14px">${e.k=="ev"?"Activity":"Deadline"}${e.tm?" · "+fmtT(e.tm):""}</p></div>`;
+const evHTML=e=>`<div class="it"><span class="tag ${e.k=="ev"?"b":""}">${fmt(e.d)}</span><h3>${esc(e.h)}</h3><p class="mut" style="font-size:14px">${e.k=="ev"?"Activity":"Deadline"}${e.tm?" · "+fmtT(e.tm):""}${rel(e.d)?" · "+rel(e.d):""}</p></div>`;
 const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b><p class="mut" style="font-size:14px">${esc(r.s)}</p>${(r.tm||r.pa)?`<p class="mut" style="font-size:13px">${[r.tm?"Due "+fmtT(r.tm):"",r.pa?"Posted "+fmtPosted(r.pa):""].filter(Boolean).join(" · ")}</p>`:""}</div></label>`;
 const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+function stats(){
+ const t=todayISO(),dl=D.ev.find(e=>e.k=="dl"&&e.d>=t),ev=D.ev.find(e=>e.k=="ev"&&e.d>=t),left=D.rem.filter(r=>!store[r.id]).length;
+ const sub=e=>e?`${rel(e.d)} · ${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}`:"";
+ const tile=(c,l,h,s)=>`<div class="tile ${c}"><span>${l}</span><b>${h}</b><i>${s}</i></div>`;
+ $("#stats").innerHTML=tile("y","Next deadline",dl?esc(dl.h):"None yet",dl?sub(dl):"You're clear")+tile("b","Next activity",ev?esc(ev.h):"None yet",ev?sub(ev):"Nothing planned")+tile("g","To-do left",left,left?"Tick them off as you go":"All caught up!");
+}
 function render(){
+ stats();
  $("#h-ann").innerHTML=D.ann.slice(0,3).map(annHTML).join("")||'<p class="mut">No announcements yet.</p>';
  const up=D.ev.filter(e=>e.d>=todayISO()).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">Nothing scheduled yet.</p>';
  $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All caught up!</p>';
