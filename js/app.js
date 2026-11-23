@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,"0");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // D = the content. With Supabase connected it starts empty (or from cache) and is filled by loadRemote().
 const D={ann:ANN,ev:EV,rem:REM,quiz:QUIZ_URL};
-if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}}
+if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}D.quiz=D.quiz||QUIZ_URL}
 const fmtT=t=>{if(!t)return"";const[h,m]=String(t).split(":").map(Number),ap=h>=12?"PM":"AM";return `${h%12||12}:${pad(m)} ${ap}`};
 const fmtPosted=iso=>{try{return new Date(iso).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"})}catch(e){return""}};
 const rel=iso=>{const n=Math.round((new Date(iso+"T00:00")-new Date(todayISO()+"T00:00"))/864e5);return n<0?"":n==0?"Today":n==1?"Tomorrow":"in "+n+" days"};
@@ -71,7 +71,7 @@ async function loadRemote(){
   D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
   D.ev=e.data.map(x=>({d:x.event_date,k:x.kind,h:x.title,tm:x.event_time}));
   D.rem=r.data.map(x=>({g:x.grp,id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
-  D.quiz=(s.data[0]&&s.data[0].value)||"";
+  D.quiz=(s.data[0]&&s.data[0].value)||QUIZ_URL;
   try{localStorage.setItem("bsit-cache",JSON.stringify({ann:D.ann,ev:D.ev,rem:D.rem,quiz:D.quiz}))}catch(_){}
   render();drawCal();setQuiz();
  }catch(err){console.warn("Could not load live content:",err)}

@@ -1,7 +1,7 @@
 // ===== FALLBACK CONTENT =====
 // Once Supabase is connected (js/config.js), the site reads from the database and you manage
 // content at /admin.html instead. This file is only used when Supabase is NOT configured.
-const QUIZ_URL = "";  // paste your mock quiz link, e.g. "https://..."
+const QUIZ_URL = "https://bsit1-2review.vercel.app";  // mock quiz link (also used if the admin quiz link is left empty)
 // t = Important | Class | Event   d = date (YYYY-MM-DD)
 const ANN = [
  {t:"Important",d:"2026-11-23",h:"[Announcement title]",b:"[Announcement details go here. Keep it short and clear.]",by:"[Officer / Instructor]"},
