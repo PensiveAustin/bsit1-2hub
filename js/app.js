@@ -3,13 +3,15 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 // D = the content. With Supabase connected it starts empty (or from cache) and is filled by loadRemote().
 const D={ann:ANN,ev:EV,rem:REM,quiz:QUIZ_URL};
 if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}}
+const fmtT=t=>{if(!t)return"";const[h,m]=String(t).split(":").map(Number),ap=h>=12?"PM":"AM";return `${h%12||12}:${pad(m)} ${ap}`};
+const fmtPosted=iso=>{try{return new Date(iso).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"})}catch(e){return""}};
 const fmt=iso=>new Date(iso+"T00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric"});
 const TC={Important:"",Class:"b",Event:"g"};
 let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
-const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
-const evHTML=e=>`<div class="it"><span class="tag ${e.k=="ev"?"b":""}">${fmt(e.d)}</span><h3>${esc(e.h)}</h3><p class="mut" style="font-size:14px">${e.k=="ev"?"Activity":"Deadline"}</p></div>`;
-const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b><p class="mut" style="font-size:14px">${esc(r.s)}</p></div></label>`;
+const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
+const evHTML=e=>`<div class="it"><span class="tag ${e.k=="ev"?"b":""}">${fmt(e.d)}</span><h3>${esc(e.h)}</h3><p class="mut" style="font-size:14px">${e.k=="ev"?"Activity":"Deadline"}${e.tm?" · "+fmtT(e.tm):""}</p></div>`;
+const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b><p class="mut" style="font-size:14px">${esc(r.s)}</p>${(r.tm||r.pa)?`<p class="mut" style="font-size:13px">${[r.tm?"Due "+fmtT(r.tm):"",r.pa?"Posted "+fmtPosted(r.pa):""].filter(Boolean).join(" · ")}</p>`:""}</div></label>`;
 const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
 function render(){
  $("#h-ann").innerHTML=D.ann.slice(0,3).map(annHTML).join("")||'<p class="mut">No announcements yet.</p>';
@@ -54,13 +56,13 @@ async function loadRemote(){
  try{
   const [a,e,r,s]=await Promise.all([
    SB.from("announcements").select("*").order("posted_on",{ascending:false}).order("id",{ascending:false}),
-   SB.from("events").select("*").order("event_date"),
+   SB.from("events").select("*").order("event_date").order("event_time",{nullsFirst:false}),
    SB.from("reminders").select("*").order("grp").order("id"),
    SB.from("settings").select("*").eq("key","quiz_url")]);
   for(const x of [a,e,r,s])if(x.error)throw x.error;
-  D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by}));
-  D.ev=e.data.map(x=>({d:x.event_date,k:x.kind,h:x.title}));
-  D.rem=r.data.map(x=>({g:x.grp,id:String(x.id),h:x.title,s:x.note}));
+  D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
+  D.ev=e.data.map(x=>({d:x.event_date,k:x.kind,h:x.title,tm:x.event_time}));
+  D.rem=r.data.map(x=>({g:x.grp,id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
   D.quiz=(s.data[0]&&s.data[0].value)||"";
   try{localStorage.setItem("bsit-cache",JSON.stringify({ann:D.ann,ev:D.ev,rem:D.rem,quiz:D.quiz}))}catch(_){}
   render();drawCal();setQuiz();

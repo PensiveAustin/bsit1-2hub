@@ -12,6 +12,7 @@ create table if not exists public.announcements (
   id         bigint generated always as identity primary key,
   type       text   not null check (type in ('Important','Class','Event')),
   posted_on  date   not null default current_date,
+  posted_time time,                                       -- time shown with the date (optional)
   title      text   not null,
   body       text   not null default '',
   posted_by  text   not null default '',
@@ -21,6 +22,7 @@ create table if not exists public.announcements (
 create table if not exists public.events (
   id         bigint generated always as identity primary key,
   event_date date   not null,
+  event_time time,                                         -- optional start time
   kind       text   not null check (kind in ('ev','dl')),  -- ev = activity, dl = deadline
   title      text   not null,
   created_at timestamptz not null default now()
@@ -31,6 +33,7 @@ create table if not exists public.reminders (
   grp        smallint not null check (grp in (1,2)),       -- 1 = Due soon, 2 = Bring / prepare
   title      text   not null,
   note       text   not null default '',
+  due_time   time,                                         -- optional due time
   created_at timestamptz not null default now()
 );
 

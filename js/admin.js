@@ -4,6 +4,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+const nowT=()=>{const t=new Date();return `${pad(t.getHours())}:${pad(t.getMinutes())}`};
+const fmtT=t=>{if(!t)return"";const[h,m]=String(t).split(":").map(Number),ap=h>=12?"PM":"AM";return `${h%12||12}:${pad(m)} ${ap}`};
+const fmtPosted=iso=>{try{return new Date(iso).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"})}catch(e){return""}};
 const fmt=iso=>new Date(iso+"T00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"});
 const tt=$("#toast");let tmr;
 const toast=m=>{tt.textContent=m;tt.style.display="block";clearTimeout(tmr);tmr=setTimeout(()=>tt.style.display="none",2800)};
@@ -19,24 +22,27 @@ const TABS={
   fields:[
    {k:"type",l:"Type",t:"select",o:[["Important","Important"],["Class","Class"],["Event","Event"]],def:"Class"},
    {k:"posted_on",l:"Date",t:"date",def:today,req:1},
+   {k:"posted_time",l:"Time posted",t:"time",def:nowT},
    {k:"title",l:"Title",t:"text",req:1},
    {k:"body",l:"Details",t:"textarea"},
    {k:"posted_by",l:"Posted by",t:"text",ph:"Officer / Instructor"}],
-  row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
+  row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}${r.posted_time?" · "+fmtT(r.posted_time):""}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
  events:{label:"Calendar",one:"calendar event",
   order:q=>q.order("event_date"),
   fields:[
    {k:"event_date",l:"Date",t:"date",def:today,req:1},
+   {k:"event_time",l:"Time (optional)",t:"time"},
    {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"]],def:"ev"},
    {k:"title",l:"Title",t:"text",req:1}],
-  row:r=>`<span class="tag ${r.kind==="ev"?"b":""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${r.kind==="ev"?"Activity":"Deadline"}</p>`},
+  row:r=>`<span class="tag ${r.kind==="ev"?"b":""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${r.kind==="ev"?"Activity":"Deadline"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
  reminders:{label:"Reminders",one:"reminder",
   order:q=>q.order("grp").order("id"),
   fields:[
    {k:"grp",l:"List",t:"select",o:[["1","Due soon"],["2","Bring / prepare"]],def:"1",num:1},
    {k:"title",l:"Title",t:"text",req:1},
-   {k:"note",l:"Note",t:"text",ph:"Due Dec 5"}],
-  row:r=>`<span class="tag ${r.grp===1?"":"b"}">${r.grp===1?"Due soon":"Bring / prepare"}</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}`}
+   {k:"note",l:"Note",t:"text",ph:"Due Dec 5"},
+   {k:"due_time",l:"Due time (optional)",t:"time"}],
+  row:r=>`<span class="tag ${r.grp===1?"":"b"}">${r.grp===1?"Due soon":"Bring / prepare"}</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}<p class="mut sm-t">${[r.due_time?"Due "+fmtT(r.due_time):"","Posted "+fmtPosted(r.created_at)].filter(Boolean).join(" · ")}</p>`}
 };
 
 let cur="announcements",rows=[],editing=null;
@@ -85,7 +91,7 @@ async function load(){
 }
 
 function fieldHTML(f,v){
- const id="f-"+f.k,val=v==null?"":v;
+ const id="f-"+f.k,val=v==null?"":(f.t==="time"?String(v).slice(0,5):v);
  let c;
  if(f.t==="select")c=`<select id="${id}">${f.o.map(([ov,ol])=>`<option value="${esc(ov)}" ${String(val)===ov?"selected":""}>${esc(ol)}</option>`).join("")}</select>`;
  else if(f.t==="textarea")c=`<textarea id="${id}">${esc(val)}</textarea>`;
@@ -131,7 +137,7 @@ async function saveItem(){
  for(const f of T.fields){
   let v=$("#f-"+f.k).value.trim();
   if(f.req&&!v){msg.textContent=`"${f.l}" is required.`;$("#f-"+f.k).focus();return}
-  vals[f.k]=f.num?Number(v):v;
+  vals[f.k]=f.num?Number(v):(f.t==="time"&&!v?null:v);
  }
  btn.disabled=true;
  const q=editing?SB.from(cur).update(vals).eq("id",editing.id):SB.from(cur).insert(vals);
