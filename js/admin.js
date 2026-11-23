@@ -1,0 +1,184 @@
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+const fmt=iso=>new Date(iso+"T00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"});
+const tt=$("#toast");let tmr;
+const toast=m=>{tt.textContent=m;tt.style.display="block";clearTimeout(tmr);tmr=setTimeout(()=>tt.style.display="none",2800)};
+const show=id=>{["cfg","login","dash"].forEach(x=>$("#"+x).hidden=x!==id);$("#out").hidden=id!=="dash"};
+const okUrl=u=>/^https?:\/\//i.test(u||"");
+
+if(!window.SB){show("cfg");return}
+
+// ---- what each tab edits ----
+const TABS={
+ announcements:{label:"Announcements",one:"announcement",
+  order:q=>q.order("posted_on",{ascending:false}).order("id",{ascending:false}),
+  fields:[
+   {k:"type",l:"Type",t:"select",o:[["Important","Important"],["Class","Class"],["Event","Event"]],def:"Class"},
+   {k:"posted_on",l:"Date",t:"date",def:today,req:1},
+   {k:"title",l:"Title",t:"text",req:1},
+   {k:"body",l:"Details",t:"textarea"},
+   {k:"posted_by",l:"Posted by",t:"text",ph:"Officer / Instructor"}],
+  row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
+ events:{label:"Calendar",one:"calendar event",
+  order:q=>q.order("event_date"),
+  fields:[
+   {k:"event_date",l:"Date",t:"date",def:today,req:1},
+   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"]],def:"ev"},
+   {k:"title",l:"Title",t:"text",req:1}],
+  row:r=>`<span class="tag ${r.kind==="ev"?"b":""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${r.kind==="ev"?"Activity":"Deadline"}</p>`},
+ reminders:{label:"Reminders",one:"reminder",
+  order:q=>q.order("grp").order("id"),
+  fields:[
+   {k:"grp",l:"List",t:"select",o:[["1","Due soon"],["2","Bring / prepare"]],def:"1",num:1},
+   {k:"title",l:"Title",t:"text",req:1},
+   {k:"note",l:"Note",t:"text",ph:"Due Dec 5"}],
+  row:r=>`<span class="tag ${r.grp===1?"":"b"}">${r.grp===1?"Due soon":"Bring / prepare"}</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}`}
+};
+
+let cur="announcements",rows=[],editing=null;
+const pane=$("#pane");
+
+// ---- login / logout ----
+async function enter(){
+ const {data:ok,error}=await SB.rpc("is_admin");
+ if(error||!ok){
+  await SB.auth.signOut();show("login");
+  $("#lmsg").textContent=error?("Could not verify admin: "+error.message):"This account is not an admin. Ask the site owner to add you.";
+  return}
+ show("dash");load();
+}
+$("#lf").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("#lb"),m=$("#lmsg");m.textContent="";
+ const email=$("#em").value.trim(),password=$("#pw").value;
+ if(!email||!password){m.textContent="Enter your email and password.";return}
+ b.disabled=true;
+ const {error}=await SB.auth.signInWithPassword({email,password});
+ b.disabled=false;
+ if(error){m.textContent=error.message;return}
+ $("#pw").value="";await enter();
+});
+$("#gb").addEventListener("click",async()=>{
+ const m=$("#lmsg");m.textContent="";
+ const {error}=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+ if(error)m.textContent=error.message;
+});
+$("#out").addEventListener("click",async()=>{await SB.auth.signOut();rows=[];editing=null;show("login")});
+
+// ---- tabs ----
+function drawTabs(){
+ $("#tabs").innerHTML=[...Object.keys(TABS),"settings"].map(k=>`<button class="chip" type="button" data-tab="${k}" aria-pressed="${k===cur}">${k==="settings"?"Settings":TABS[k].label}</button>`).join("");
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b||b.dataset.tab===cur)return;cur=b.dataset.tab;editing=null;load()});
+
+async function load(){
+ drawTabs();
+ if(cur==="settings")return drawSettings();
+ const mine=cur;pane.innerHTML='<p class="mut">Loading…</p>';
+ const {data,error}=await TABS[mine].order(SB.from(mine).select("*"));
+ if(mine!==cur)return;
+ if(error){pane.innerHTML=`<p class="err">${esc(error.message)}</p>`;return}
+ rows=data;drawPane();
+}
+
+function fieldHTML(f,v){
+ const id="f-"+f.k,val=v==null?"":v;
+ let c;
+ if(f.t==="select")c=`<select id="${id}">${f.o.map(([ov,ol])=>`<option value="${esc(ov)}" ${String(val)===ov?"selected":""}>${esc(ol)}</option>`).join("")}</select>`;
+ else if(f.t==="textarea")c=`<textarea id="${id}">${esc(val)}</textarea>`;
+ else c=`<input id="${id}" type="${f.t}" value="${esc(val)}" ${f.ph?`placeholder="${esc(f.ph)}"`:""}>`;
+ return `<div class="fld"><label for="${id}">${f.l}${f.req?" *":""}</label>${c}</div>`;
+}
+
+function drawPane(){
+ const T=TABS[cur];
+ const list=rows.map(r=>`<div class="item"><div>${T.row(r)}</div><div class="row"><button class="bs sm" type="button" data-edit="${r.id}">Edit</button><button class="bs sm danger" type="button" data-del="${r.id}">Delete</button></div></div>`).join("")||'<p class="mut">Nothing yet. Add your first one.</p>';
+ const fields=T.fields.map(f=>{const dv=typeof f.def==="function"?f.def():f.def;return fieldHTML(f,editing?editing[f.k]:dv)}).join("");
+ pane.innerHTML=`<section class="box"><div class="hd"><h2>${T.label} (${rows.length})</h2></div>${list}</section>
+<section class="box" id="formbox"><div class="hd"><h2>${editing?"Edit":"Add"} ${T.one}</h2></div>
+<form id="ef" novalidate>${fields}<div class="row"><button class="bp" type="submit" id="sb">${editing?"Save changes":"Add"}</button>${editing?'<button class="bs" type="button" id="cancel">Cancel</button>':""}</div><p class="err" id="fmsg" role="alert"></p></form></section>`;
+}
+
+pane.addEventListener("click",async e=>{
+ if(cur==="settings")return;
+ const ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
+ if(ed){editing=rows.find(r=>String(r.id)===ed.dataset.edit)||null;drawPane();$("#formbox").scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(e.target.id==="cancel"){editing=null;drawPane();return}
+ if(dl){
+  const r=rows.find(x=>String(x.id)===dl.dataset.del);if(!r)return;
+  if(!confirm(`Delete "${r.title}"? This can't be undone.`))return;
+  const {data,error}=await SB.from(cur).delete().eq("id",r.id).select();
+  if(error)return toast("Error: "+error.message);
+  if(!data.length)return toast("Nothing was deleted. Is this account set up as an admin?");
+  if(editing&&editing.id===r.id)editing=null;
+  toast("Deleted");load();
+ }
+});
+
+pane.addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(e.target.id==="ef")return saveItem();
+ if(e.target.id==="sf")return saveSettings();
+ if(e.target.id==="pf")return savePassword();
+});
+
+async function saveItem(){
+ const T=TABS[cur],msg=$("#fmsg"),btn=$("#sb");msg.textContent="";
+ const vals={};
+ for(const f of T.fields){
+  let v=$("#f-"+f.k).value.trim();
+  if(f.req&&!v){msg.textContent=`"${f.l}" is required.`;$("#f-"+f.k).focus();return}
+  vals[f.k]=f.num?Number(v):v;
+ }
+ btn.disabled=true;
+ const q=editing?SB.from(cur).update(vals).eq("id",editing.id):SB.from(cur).insert(vals);
+ const {data,error}=await q.select();
+ btn.disabled=false;
+ if(error){msg.textContent=error.message;return}
+ if(!data.length){msg.textContent="Nothing was saved. Is this account set up as an admin?";return}
+ toast(editing?"Saved":"Added");editing=null;load();
+}
+
+// ---- settings tab ----
+async function drawSettings(){
+ pane.innerHTML='<p class="mut">Loading…</p>';
+ const {data,error}=await SB.from("settings").select("value").eq("key","quiz_url").maybeSingle();
+ if(cur!=="settings")return;
+ if(error){pane.innerHTML=`<p class="err">${esc(error.message)}</p>`;return}
+ pane.innerHTML=`<section class="box"><div class="hd"><h2>Mock quiz link</h2></div>
+<form id="sf" novalidate><div class="fld"><label for="qu">Quiz URL</label><input id="qu" type="url" value="${esc(data?data.value:"")}" placeholder="https://..."></div>
+<p class="mut sm-t" style="margin-bottom:12px">Shown on the yellow "Mock Quiz" button. Leave empty to show "coming soon".</p>
+<button class="bp" type="submit" id="sb2">Save link</button><p class="err" id="smsg" role="alert"></p></form></section>
+<section class="box"><div class="hd"><h2>Change password</h2></div>
+<form id="pf" novalidate><div class="fld"><label for="np">New password</label><input id="np" type="password" autocomplete="new-password"></div>
+<button class="bp" type="submit" id="pb">Update password</button><p class="err" id="pmsg" role="alert"></p></form></section>`;
+}
+async function saveSettings(){
+ const m=$("#smsg"),v=$("#qu").value.trim();m.textContent="";
+ if(v&&!okUrl(v)){m.textContent="The link must start with http:// or https://";return}
+ $("#sb2").disabled=true;
+ const {data,error}=await SB.from("settings").upsert({key:"quiz_url",value:v}).select();
+ $("#sb2").disabled=false;
+ if(error){m.textContent=error.message;return}
+ if(!data.length){m.textContent="Nothing was saved. Is this account set up as an admin?";return}
+ toast("Quiz link saved");
+}
+async function savePassword(){
+ const m=$("#pmsg"),p=$("#np").value;m.textContent="";
+ if(p.length<8){m.textContent="Use at least 8 characters.";return}
+ $("#pb").disabled=true;
+ const {error}=await SB.auth.updateUser({password:p});
+ $("#pb").disabled=false;
+ if(error){m.textContent=error.message;return}
+ $("#np").value="";toast("Password updated");
+}
+
+// ---- start ----
+(async()=>{
+ const {data}=await SB.auth.getSession();
+ if(data&&data.session)await enter();else show("login");
+})();
+})();

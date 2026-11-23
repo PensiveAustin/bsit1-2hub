@@ -1,0 +1,86 @@
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// D = the content. With Supabase connected it starts empty (or from cache) and is filled by loadRemote().
+const D={ann:ANN,ev:EV,rem:REM,quiz:QUIZ_URL};
+if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}}
+const fmt=iso=>new Date(iso+"T00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric"});
+const TC={Important:"",Class:"b",Event:"g"};
+let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
+const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
+const evHTML=e=>`<div class="it"><span class="tag ${e.k=="ev"?"b":""}">${fmt(e.d)}</span><h3>${esc(e.h)}</h3><p class="mut" style="font-size:14px">${e.k=="ev"?"Activity":"Deadline"}</p></div>`;
+const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b><p class="mut" style="font-size:14px">${esc(r.s)}</p></div></label>`;
+const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+function render(){
+ $("#h-ann").innerHTML=D.ann.slice(0,3).map(annHTML).join("")||'<p class="mut">No announcements yet.</p>';
+ const up=D.ev.filter(e=>e.d>=todayISO()).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">Nothing scheduled yet.</p>';
+ $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All caught up!</p>';
+ $("#r1").innerHTML=D.rem.filter(r=>r.g==1).map(remHTML).join("")||'<p class="mut">Nothing here.</p>';$("#r2").innerHTML=D.rem.filter(r=>r.g==2).map(remHTML).join("")||'<p class="mut">Nothing here.</p>';
+ drawAnn();
+}
+let filt="All";
+function drawAnn(){
+ $("#chips").innerHTML=["All","Important","Class","Event"].map(c=>`<button class="chip" aria-pressed="${c==filt}" data-c="${c}">${c}</button>`).join("");
+ $("#ann").innerHTML=D.ann.filter(a=>filt=="All"||a.t==filt).map(a=>`<article class="box">${annHTML(a)}${a.by?`<p style="font-size:14px;font-weight:600;margin-top:6px">Posted by ${esc(a.by)}</p>`:""}</article>`).join("")||'<p class="mut">No announcements yet.</p>';
+}
+document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){filt=c.dataset.c;drawAnn()}});
+document.addEventListener("change",e=>{if(e.target.matches(".cb input")){store[e.target.dataset.id]=e.target.checked;save();render()}});
+let cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=null;
+function drawCal(){
+ $("#mt").textContent=new Date(cy,cm,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ const first=new Date(cy,cm,1).getDay(),n=new Date(cy,cm+1,0).getDate(),today=todayISO();
+ let h="Sun Mon Tue Wed Thu Fri Sat".split(" ").map(d=>`<div class="w">${d}</div>`).join("")+'<div class="day x"></div>'.repeat(first);
+ for(let i=1;i<=n;i++){const iso=`${cy}-${pad(cm+1)}-${pad(i)}`,e=D.ev.find(x=>x.d==iso);
+  h+=`<button class="day ${e?e.k:""} ${iso==today?"td":""} ${iso==sel?"sel":""}" data-d="${iso}">${i}</button>`}
+ $("#cal").innerHTML=h;
+ const list=sel?D.ev.filter(e=>e.d==sel):D.ev.filter(e=>e.d.startsWith(`${cy}-${pad(cm+1)}`));
+ $("#dt").textContent=sel?fmt(sel):"This month";
+ $("#de").innerHTML=list.length?list.map(evHTML).join(""):'<p class="mut" style="margin-top:12px">Nothing scheduled.</p>';
+}
+$("#cal").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(b){sel=sel==b.dataset.d?null:b.dataset.d;drawCal()}});
+$("#prev").onclick=()=>{cm--;if(cm<0){cm=11;cy--}sel=null;drawCal()};
+$("#next").onclick=()=>{cm++;if(cm>11){cm=0;cy++}sel=null;drawCal()};
+function route(){const id=(location.hash||"#home").slice(1),ok=["home","announcements","calendar","reminders"].includes(id)?id:"home";
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==ok));
+ document.querySelectorAll(".nl").forEach(a=>{if(a.getAttribute("href")=="#"+ok)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+const q=$("#quiz"),okUrl=u=>/^https?:\/\//i.test(u||"");
+function setQuiz(){if(okUrl(D.quiz)){q.href=D.quiz;q.target="_blank";q.rel="noopener"}else{q.href="#home";q.removeAttribute("target");q.removeAttribute("rel")}}
+q.addEventListener("click",e=>{if(!okUrl(D.quiz)){e.preventDefault();const t=$("#toast");t.textContent="Mock quiz link coming soon!";t.style.display="block";setTimeout(()=>t.style.display="none",2200)}});
+// ---- load live content from Supabase (falls back to js/data.js if not connected) ----
+async function loadRemote(){
+ if(!window.SB)return;
+ try{
+  const [a,e,r,s]=await Promise.all([
+   SB.from("announcements").select("*").order("posted_on",{ascending:false}).order("id",{ascending:false}),
+   SB.from("events").select("*").order("event_date"),
+   SB.from("reminders").select("*").order("grp").order("id"),
+   SB.from("settings").select("*").eq("key","quiz_url")]);
+  for(const x of [a,e,r,s])if(x.error)throw x.error;
+  D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by}));
+  D.ev=e.data.map(x=>({d:x.event_date,k:x.kind,h:x.title}));
+  D.rem=r.data.map(x=>({g:x.grp,id:String(x.id),h:x.title,s:x.note}));
+  D.quiz=(s.data[0]&&s.data[0].value)||"";
+  try{localStorage.setItem("bsit-cache",JSON.stringify({ann:D.ann,ev:D.ev,rem:D.rem,quiz:D.quiz}))}catch(_){}
+  render();drawCal();setQuiz();
+ }catch(err){console.warn("Could not load live content:",err)}
+}
+// ---- pixel mascot: types with both hands ----
+(function(){
+ const ns="http://www.w3.org/2000/svg",kg=$("#keys");
+ for(let r=0;r<2;r++)for(let k=0;k<9;k++){const e=document.createElementNS(ns,"rect");e.setAttribute("x",218+k*5);e.setAttribute("y",93+r*5);e.setAttribute("width",3);e.setAttribute("height",3);e.setAttribute("fill",(r+k)%7==3?"#5AA0EB":"#46597D");kg.appendChild(e)}
+ const keys=[...kg.children],T=["Welcome BSIT 1-2 Peeps","This is our section hub"],l=[$("#l1"),$("#l2")],cur=$("#cur"),hl=$("#hl"),hr=$("#hr");
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){l[0].textContent=T[0];l[1].textContent=T[1];cur.remove();return}
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const place=i=>{cur.setAttribute("y",i?55:41);cur.setAttribute("x",34+(l[i].getComputedTextLength()||0)+1)};
+ let n=0,last=null;
+ function press(){const side=n++%2;(side?hr:hl).setAttribute("transform","translate(0,-3)");(side?hl:hr).setAttribute("transform","");
+  const k=keys[Math.floor(Math.random()*keys.length)];if(last)last.setAttribute("fill",last.dataset.f);k.dataset.f=k.getAttribute("fill");k.setAttribute("fill","#FFC933");last=k;
+  setTimeout(()=>{hl.setAttribute("transform","");hr.setAttribute("transform","")},70)}
+ setInterval(()=>{const t=Date.now();cur.style.opacity=(t/450|0)%2?0:1;const b=t%4200<130;for(const id of["e1","e2"])$("#"+id).setAttribute("height",b?1:5);
+  $("#clouds").setAttribute("transform",`translate(${(t/400|0)%340-30},0)`);$("#mas").setAttribute("transform",`translate(0,${(t/900|0)%2})`)},100);
+ (async function loop(){for(;;){l[0].textContent=l[1].textContent="";place(0);await wait(700);
+  for(let i=0;i<2;i++){for(const ch of T[i]){l[i].textContent+=ch;place(i);press();await wait(85+Math.random()*60)}await wait(i?2800:500);if(!i)place(1)}}})();
+})();
+render();drawCal();route();setQuiz();loadRemote();

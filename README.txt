@@ -1,0 +1,15 @@
+BSIT 1-2 Class Website
+======================
+Public site: index.html    Admin panel: admin.html (login required)
+
+SETUP (one time)
+1. Create a Supabase project, then Authentication > Users > Add user (your admin email + password, auto-confirm).
+2. Open supabase/setup.sql, replace YOUR_ADMIN_EMAIL@example.com with that email, paste into SQL Editor, Run.
+3. Put your Project URL + publishable key in js/config.js.
+4. Authentication > turn OFF "Allow new users to sign up".
+5. Deploy the whole folder (Vercel / Netlify / GitHub Pages). Log in at /admin.html.
+
+Never put the secret / service_role key in this folder.
+If js/config.js is empty, the site shows the fallback content in js/data.js.
+
+Files: index.html | admin.html | css/ | js/config.js | js/supa.js | js/app.js | js/admin.js | js/data.js | supabase/setup.sql
