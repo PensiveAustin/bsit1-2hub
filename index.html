@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="js/hub-splash-arrive.js"></script>
+<script src="js/theme.js"></script>
 <title>BSIT 1-2 Class Website</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("intro")</script>
+<script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!document.documentElement.hasAttribute("data-from-quiz"))document.documentElement.classList.add("intro")</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"></div>

@@ -31,3 +31,9 @@ js/splash.js + the "Intro splash" block at the bottom of css/style.css. It plays
 
 MOCK QUIZ SPLASH
 js/quizsplash.js + the "Mock Quiz splash" block at the bottom of css/style.css. Clicking Mock Quiz grows a "Quiz Hub" loading screen out of the button, then opens the quiz in the SAME tab. The quiz site's splash.js reads the layout from the URL hash (#splash=...), draws the identical screen and fades it out. Deploy both sites with these files for the handoff to be seamless.
+
+QUIZ HUB -> BSIT HUB HANDOFF
+js/hub-splash-arrive.js is loaded first in index.html. When someone presses "BSIT Hub" on the Quiz Hub, the Quiz Hub plays its splash and puts the layout in the URL hash (#splash=...). This file draws the identical screen on arrival and eases it out. In that case the hub's own intro splash is skipped so there is no double splash.
+
+LIGHT / DARK TOGGLE
+js/theme.js + the "Light / dark toggle button" block at the bottom of css/style.css. The site follows the device theme until someone presses the sun/moon button; after that their choice is remembered on that device.

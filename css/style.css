@@ -206,3 +206,12 @@ html.intro.landed .top .brand{visibility:visible;animation:none}
  text-transform:uppercase;opacity:0;transition:opacity .3s ease .55s}
 .qsplash.go .sload{opacity:.85}
 @media (prefers-reduced-motion:reduce){.qsplash,.qsplash *{transition-duration:.01s!important;transition-delay:0s!important}}
+
+/* ---- Light / dark toggle button ---- */
+.tg{flex:none;width:44px;height:44px;display:inline-grid;place-items:center;padding:0;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .1s,box-shadow .1s,background .15s}
+.tg:hover{background:var(--soft);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--sh)}
+.tg:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+.tg svg{width:22px;height:22px}
+@media(max-width:700px){.tg{width:42px;height:42px}}
+@media(max-width:420px){.tg{width:38px;height:38px}.tg svg{width:20px}}
+@media(max-width:420px){.top-in{gap:8px}.brand{min-width:0}.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
