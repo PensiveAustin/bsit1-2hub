@@ -16,6 +16,7 @@ const okUrl=u=>/^https?:\/\//i.test(u||"");
 if(!window.SB){show("cfg");return}
 
 // ---- what each tab edits ----
+const TABLE={cancellations:"class_cancellations"},tbl=k=>TABLE[k]||k;
 const TABS={
  announcements:{label:"Announcements",one:"announcement",
   order:q=>q.order("posted_on",{ascending:false}).order("id",{ascending:false}),
@@ -35,6 +36,14 @@ const TABS={
    {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"]],def:"ev"},
    {k:"title",l:"Title",t:"text",req:1}],
   row:r=>`<span class="tag ${r.kind==="ev"?"b":""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${r.kind==="ev"?"Activity":"Deadline"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
+ cancellations:{label:"Cancelled classes",one:"class cancellation",
+  order:q=>q.order("cancel_date",{ascending:false}),
+  fields:[
+   {k:"cancel_date",l:"Date",t:"date",def:today,req:1},
+   {k:"subject",l:"Subject",t:"select",o:[...new Set((typeof SCHED!=="undefined"?SCHED:[]).map(c=>c.h))].map(x=>[x,x])},
+   {k:"lab",l:"Applies to",t:"select",o:[["all","Everyone"],["A","Lab A only"],["B","Lab B only"]],def:"all"},
+   {k:"note",l:"Reason (optional)",t:"text",ph:"Instructor absent"}],
+  row:r=>`<span class="tag">${fmt(r.cancel_date)}</span> <span class="mut sm-t">${new Date(r.cancel_date+"T00:00").toLocaleDateString("en-PH",{weekday:"long"})}</span><h3>${esc(r.subject)}</h3><p class="mut sm-t">${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.note?" · "+esc(r.note):""}</p>`},
  reminders:{label:"Reminders",one:"reminder",
   order:q=>q.order("grp").order("id"),
   fields:[
@@ -84,7 +93,7 @@ async function load(){
  drawTabs();
  if(cur==="settings")return drawSettings();
  const mine=cur;pane.innerHTML='<p class="mut">Loading…</p>';
- const {data,error}=await TABS[mine].order(SB.from(mine).select("*"));
+ const {data,error}=await TABS[mine].order(SB.from(tbl(mine)).select("*"));
  if(mine!==cur)return;
  if(error){pane.innerHTML=`<p class="err">${esc(error.message)}</p>`;return}
  rows=data;drawPane();
@@ -115,8 +124,8 @@ pane.addEventListener("click",async e=>{
  if(e.target.id==="cancel"){editing=null;drawPane();return}
  if(dl){
   const r=rows.find(x=>String(x.id)===dl.dataset.del);if(!r)return;
-  if(!confirm(`Delete "${r.title}"? This can't be undone.`))return;
-  const {data,error}=await SB.from(cur).delete().eq("id",r.id).select();
+  if(!confirm(`Delete "${r.title||r.subject}"? This can't be undone.`))return;
+  const {data,error}=await SB.from(tbl(cur)).delete().eq("id",r.id).select();
   if(error)return toast("Error: "+error.message);
   if(!data.length)return toast("Nothing was deleted. Is this account set up as an admin?");
   if(editing&&editing.id===r.id)editing=null;
@@ -140,7 +149,7 @@ async function saveItem(){
   vals[f.k]=f.num?Number(v):(f.t==="time"&&!v?null:v);
  }
  btn.disabled=true;
- const q=editing?SB.from(cur).update(vals).eq("id",editing.id):SB.from(cur).insert(vals);
+ const q=editing?SB.from(tbl(cur)).update(vals).eq("id",editing.id):SB.from(tbl(cur)).insert(vals);
  const {data,error}=await q.select();
  btn.disabled=false;
  if(error){msg.textContent=error.message;return}

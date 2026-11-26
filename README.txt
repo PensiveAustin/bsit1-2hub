@@ -13,3 +13,7 @@ Never put the secret / service_role key in this folder.
 If js/config.js is empty, the site shows the fallback content in js/data.js.
 
 Files: index.html | admin.html | css/ | js/config.js | js/supa.js | js/app.js | js/admin.js | js/data.js | supabase/setup.sql
+
+CANCELLING A CLASS FOR ONE DAY
+Admin > Cancelled classes > pick the date + subject (+ Lab A / Lab B / Everyone). The regular weekly schedule stays the same.
+If you set up Supabase BEFORE this feature, run supabase/migration-add-cancellations.sql once in the SQL Editor.

@@ -16,4 +16,33 @@ const EV = [
 const REM = [
  {g:1,id:"a",h:"[Submit requirement]",s:"Due [DATE]"},{g:1,id:"b",h:"[Project deadline]",s:"Due [DATE]"},{g:1,id:"c",h:"[Payment / contribution]",s:"Until [DATE]"},
  {g:2,id:"d",h:"[Item to bring]",s:"For [ACTIVITY]"},{g:2,id:"e",h:"[Uniform / dress code]",s:"On [DATE]"},{g:2,id:"f",h:"[Materials to prepare]",s:"For [SUBJECT]"}];
+// ---- WEEKLY CLASS SCHEDULE (BSIT 1-2) ----
+// day: 1=Mon ... 6=Sat   s/e = start/end (24h "HH:MM")   lab: "all" (everyone) | "A" | "B"
+const SCHED = [
+ // Monday
+ {day:1,s:"10:00",e:"12:00",h:"PATHFIT 2",r:"Gym",lab:"all"},
+ {day:1,s:"13:00",e:"14:00",h:"COMSCI 1200",r:"CLR 221",lab:"all"},
+ {day:1,s:"14:30",e:"16:00",h:"INTECH 1200",r:"CLR 221",lab:"all"},
+ // Tuesday
+ {day:2,s:"08:30",e:"10:00",h:"SOCSI 1100",r:"CLR 205",lab:"all"},
+ {day:2,s:"10:00",e:"11:30",h:"ENSCI 1100",r:"CLR 205",lab:"all"},
+ {day:2,s:"13:00",e:"16:00",h:"COMSCI 1201 LAB",r:"CLR 213",lab:"A"},
+ // Wednesday
+ {day:3,s:"07:00",e:"10:00",h:"COMSCI 1200 LAB",r:"CLR 212",lab:"A"},
+ // Thursday
+ {day:4,s:"10:00",e:"11:30",h:"COMM 1100",r:"CLR 205",lab:"all"},
+ {day:4,s:"13:00",e:"15:00",h:"COMSCI 1201",r:"CLR 202",lab:"all"},
+ {day:4,s:"15:00",e:"16:30",h:"INTECH 1200",r:"CLR 202",lab:"all"},
+ // Friday
+ {day:5,s:"07:00",e:"08:00",h:"COMSCI 1200",r:"Online",lab:"all"},
+ {day:5,s:"08:30",e:"10:00",h:"SOCSI 1100",r:"Async",lab:"all"},
+ {day:5,s:"11:30",e:"13:00",h:"COMM 1100",r:"Async",lab:"all"},
+ {day:5,s:"14:30",e:"16:00",h:"ENSCI 1100",r:"Async",lab:"all"},
+ // Saturday
+ {day:6,s:"07:30",e:"11:30",h:"NSTP 1200",r:"Field",lab:"all"}];
+// ---- CANCELLED CLASSES (only used when Supabase is NOT connected; otherwise use the admin panel) ----
+// d = date   h = subject name exactly as in SCHED   lab = "all" | "A" | "B"   note = reason (optional)
+const CANCEL = [
+ // {d:"2026-12-02",h:"SOCSI 1100",lab:"all",note:"Instructor absent"}
+];
 // ==================================

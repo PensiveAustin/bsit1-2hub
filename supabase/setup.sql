@@ -37,6 +37,16 @@ create table if not exists public.reminders (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.class_cancellations (
+  id          bigint generated always as identity primary key,
+  cancel_date date   not null,                                -- the day the class is cancelled
+  subject     text   not null,                                -- must match the subject name in js/data.js
+  lab         text   not null default 'all' check (lab in ('all','A','B')),  -- who is affected
+  note        text   not null default '',                     -- optional reason, e.g. "Instructor absent"
+  created_at  timestamptz not null default now(),
+  unique (cancel_date, subject, lab)
+);
+
 create table if not exists public.settings (
   key   text primary key,
   value text not null default ''
@@ -65,18 +75,18 @@ $$;
 grant execute on function public.is_admin() to anon, authenticated;
 
 -- 3) SECURITY RULES (RLS) ----------------------------------------------
--- Everyone can READ the 4 content tables. Only admins can add/edit/delete.
+-- Everyone can READ the 5 content tables. Only admins can add/edit/delete.
 grant usage on schema public to anon, authenticated;
-grant select on public.announcements, public.events, public.reminders, public.settings
+grant select on public.announcements, public.events, public.reminders, public.settings, public.class_cancellations
   to anon, authenticated;
-grant insert, update, delete on public.announcements, public.events, public.reminders, public.settings
+grant insert, update, delete on public.announcements, public.events, public.reminders, public.settings, public.class_cancellations
   to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
 do $$
 declare t text;
 begin
-  foreach t in array array['announcements','events','reminders','settings'] loop
+  foreach t in array array['announcements','events','reminders','settings','class_cancellations'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "public read"  on public.%I', t);
     execute format('drop policy if exists "admin write"  on public.%I', t);

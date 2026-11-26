@@ -13,16 +13,17 @@
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 <header class="top"><div class="top-in">
 <a class="brand" href="#home" aria-label="BSIT 1-2 Class Website, go home"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect width="16" height="16" fill="#2F5BEA"/><g fill="#fff"><rect x="3" y="7" width="10" height="5"/><rect x="2" y="8" width="12" height="3"/><rect x="5" y="5" width="6" height="3"/><rect x="7" y="4" width="3" height="2"/></g><rect x="6" y="8" width="1" height="2" fill="#14213D"/><rect x="9" y="8" width="1" height="2" fill="#14213D"/></svg><span>BSIT 1-2 Class Website</span></a>
 <nav class="links" aria-label="Sections">
-<a class="nl" href="#home"><svg class="ic"><use href="#i-home"/></svg>Home</a><a class="nl" href="#announcements"><svg class="ic"><use href="#i-bell"/></svg>Announcements</a><a class="nl" href="#calendar"><svg class="ic"><use href="#i-cal"/></svg>Calendar</a><a class="nl" href="#reminders"><svg class="ic"><use href="#i-check"/></svg>Reminders</a></nav>
+<a class="nl" href="#home"><svg class="ic"><use href="#i-home"/></svg>Home</a><a class="nl" href="#announcements"><svg class="ic"><use href="#i-bell"/></svg>Announcements</a><a class="nl" href="#schedule"><svg class="ic"><use href="#i-clock"/></svg>Schedule</a><a class="nl" href="#calendar"><svg class="ic"><use href="#i-cal"/></svg>Activities</a><a class="nl" href="#reminders"><svg class="ic"><use href="#i-check"/></svg>Reminders</a></nav>
 <a class="qb" id="quiz" href="#home">Mock Quiz ↗</a></div></header>
 <nav class="tabs" aria-label="Sections">
-<a class="nl" href="#home"><svg class="ic"><use href="#i-home"/></svg>Home</a><a class="nl" href="#announcements"><svg class="ic"><use href="#i-bell"/></svg>Announcements</a><a class="nl" href="#calendar"><svg class="ic"><use href="#i-cal"/></svg>Calendar</a><a class="nl" href="#reminders"><svg class="ic"><use href="#i-check"/></svg>Reminders</a></nav>
+<a class="nl" href="#home"><svg class="ic"><use href="#i-home"/></svg>Home</a><a class="nl" href="#announcements"><svg class="ic"><use href="#i-bell"/></svg>Announcements</a><a class="nl" href="#schedule"><svg class="ic"><use href="#i-clock"/></svg>Schedule</a><a class="nl" href="#calendar"><svg class="ic"><use href="#i-cal"/></svg>Activities</a><a class="nl" href="#reminders"><svg class="ic"><use href="#i-check"/></svg>Reminders</a></nav>
 <main>
 <section class="view" id="home">
 <h1 class="sr">Welcome BSIT 1-2 Peeps. This is our section hub.</h1>
@@ -52,16 +53,22 @@
 <rect x="188" y="98" width="16" height="16" fill="#FAEB82"/><g fill="#AA7D28"><rect x="191" y="101" width="10" height="1"/><rect x="191" y="105" width="10" height="1"/><rect x="191" y="109" width="10" height="1"/></g>
 </svg>
 <div class="cta"><p>Everything for our section, in one place.</p>
-<a class="bp" href="#announcements">See announcements <svg class="ic"><use href="#i-arrow"/></svg></a><a class="bs" href="#calendar">Open calendar</a></div>
+<a class="bp" href="#announcements">See announcements <svg class="ic"><use href="#i-arrow"/></svg></a><a class="bs" href="#schedule">Class schedule</a></div>
 <div class="stats" id="stats" aria-label="At a glance"></div>
 <div class="grid">
 <section class="box"><div class="hd"><h2>Announcements</h2><a href="#announcements">View all →</a></div><div id="h-ann"></div></section>
-<section class="box"><div class="hd"><h2>Calendar</h2><a href="#calendar">Full calendar →</a></div><div id="h-ev"></div></section>
+<section class="box"><div class="hd"><h2>Activities</h2><a href="#calendar">Activity calendar →</a></div><div id="h-ev"></div></section>
 <section class="box"><div class="hd"><h2>Reminders</h2><a href="#reminders">All reminders →</a></div><div id="h-rem"></div></section>
 </div></section>
 <section class="view" id="announcements"><p class="eyebrow">Section news</p><h1 class="pg">Announcements</h1><p class="mut">The latest from our class officers and instructors.</p>
 <div class="chips" id="chips"></div><div class="grid" id="ann"></div></section>
-<section class="view" id="calendar"><p class="eyebrow">Schedule</p><h1 class="pg">Calendar</h1><p class="mut">Tap a date to see what’s happening. Blue = activity, yellow = deadline.</p>
+<section class="view" id="schedule"><p class="eyebrow">Weekly classes</p><h1 class="pg">Class Schedule</h1><p class="mut">Our regular weekly schedule. Pick your lab group, it repeats every week automatically.</p>
+<div class="chips lab" id="labs" role="group" aria-label="Lab group"></div>
+<div id="cxn"></div>
+<div class="grid" style="margin-top:4px"><section class="box"><div class="hd"><button class="chip" id="sprev" aria-label="Previous month">◀</button><h2 id="smt" style="font-size:20px"></h2><button class="chip" id="snext" aria-label="Next month">▶</button></div><div class="cal" id="scal"></div><p class="mut" style="font-size:13px;margin-top:12px">The number on each date is how many classes you have that day.</p></section>
+<section class="box"><h2 id="sd-t" style="font-size:22px"></h2><div id="sd"></div></section></div>
+<div class="grid" style="margin-top:24px"><section class="box"><h2 style="font-size:22px">Whole week</h2><div id="sw"></div></section></div></section>
+<section class="view" id="calendar"><p class="eyebrow">Activities</p><h1 class="pg">Activity Calendar</h1><p class="mut">Events and deadlines, not regular classes. Tap a date to see what’s happening. Blue = activity, yellow = deadline.</p>
 <div class="grid" style="margin-top:24px"><section class="box"><div class="hd"><button class="chip" id="prev" aria-label="Previous month">◀</button><h2 id="mt"></h2><button class="chip" id="next" aria-label="Next month">▶</button></div><div class="cal" id="cal"></div></section>
 <section class="box"><h2 id="dt" style="font-size:22px"></h2><div id="de"></div></section></div></section>
 <section class="view" id="reminders"><p class="eyebrow">To-do</p><h1 class="pg">Reminders</h1><p class="mut">Tick things off as you finish them. Your ticks are saved on this device.</p>
