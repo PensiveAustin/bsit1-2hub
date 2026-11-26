@@ -188,3 +188,21 @@ html.intro .top .brand{visibility:hidden;animation:spon 0s 7s forwards}
 html.intro.landed .top .brand{visibility:visible;animation:none}
 @keyframes spoff{to{opacity:0;visibility:hidden;pointer-events:none}}
 @keyframes spon{to{visibility:visible}}
+
+/* ============ Mock Quiz splash (grows out of the button, then hands off to the Quiz Hub's matching arrival) ============ */
+.qsplash{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:all;background:var(--bg);color:var(--ink);
+ clip-path:inset(var(--t) var(--r2) var(--b) var(--l) round var(--r));
+ transition:clip-path .6s cubic-bezier(.65,0,.25,1)}
+.qsplash.go{clip-path:inset(0 0 0 0 round 0)}
+.qsplash .stitle{position:fixed;left:0;top:0;margin:0;white-space:nowrap;width:max-content;transform-origin:0 0;
+ font:700 clamp(24px,4.4vw,34px)/1.1 var(--px);text-transform:uppercase;
+ transition:transform .7s cubic-bezier(.65,0,.25,1),opacity .5s ease}
+.qsplash .sbar{position:fixed;left:50%;width:min(70vw,360px);height:20px;margin-left:calc(min(70vw,360px)/-2);
+ border:2px solid currentColor;border-radius:6px;padding:2px;opacity:0;transition:opacity .3s ease .45s}
+.qsplash.go .sbar{opacity:1}
+.qsplash .sbar i{display:block;height:100%;width:0;background:currentColor;border-radius:2px;transition:width 1s cubic-bezier(.4,0,.2,1) .7s}
+.qsplash.go .sbar i{width:100%}
+.qsplash .sload{position:fixed;left:0;right:0;text-align:center;font:700 13px var(--px);letter-spacing:.12em;
+ text-transform:uppercase;opacity:0;transition:opacity .3s ease .55s}
+.qsplash.go .sload{opacity:.85}
+@media (prefers-reduced-motion:reduce){.qsplash,.qsplash *{transition-duration:.01s!important;transition-delay:0s!important}}

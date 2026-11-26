@@ -28,3 +28,6 @@ Run supabase/migration-add-no-class-days.sql once in the SQL Editor.
 
 INTRO SPLASH
 js/splash.js + the "Intro splash" block at the bottom of css/style.css. It plays on every page load (skipped for people who turned on "reduce motion").
+
+MOCK QUIZ SPLASH
+js/quizsplash.js + the "Mock Quiz splash" block at the bottom of css/style.css. Clicking Mock Quiz grows a "Quiz Hub" loading screen out of the button, then opens the quiz in the SAME tab. The quiz site's splash.js reads the layout from the URL hash (#splash=...), draws the identical screen and fades it out. Deploy both sites with these files for the handoff to be seamless.
