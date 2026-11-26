@@ -47,6 +47,20 @@ create table if not exists public.class_cancellations (
   unique (cancel_date, subject, lab)
 );
 
+create table if not exists public.class_changes (
+  id          bigint generated always as identity primary key,
+  change_date date   not null,                                -- the day the class is moved
+  subject     text   not null,                                -- must match the subject name in js/data.js
+  lab         text   not null default 'all' check (lab in ('all','A','B')),
+  new_start   time   not null,
+  new_end     time   not null,
+  new_room    text   not null default '',                     -- optional, blank = same room
+  note        text   not null default '',
+  created_at  timestamptz not null default now(),
+  check (new_end > new_start),
+  unique (change_date, subject, lab)
+);
+
 create table if not exists public.settings (
   key   text primary key,
   value text not null default ''
@@ -75,18 +89,18 @@ $$;
 grant execute on function public.is_admin() to anon, authenticated;
 
 -- 3) SECURITY RULES (RLS) ----------------------------------------------
--- Everyone can READ the 5 content tables. Only admins can add/edit/delete.
+-- Everyone can READ the 6 content tables. Only admins can add/edit/delete.
 grant usage on schema public to anon, authenticated;
-grant select on public.announcements, public.events, public.reminders, public.settings, public.class_cancellations
+grant select on public.announcements, public.events, public.reminders, public.settings, public.class_cancellations, public.class_changes
   to anon, authenticated;
-grant insert, update, delete on public.announcements, public.events, public.reminders, public.settings, public.class_cancellations
+grant insert, update, delete on public.announcements, public.events, public.reminders, public.settings, public.class_cancellations, public.class_changes
   to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
 do $$
 declare t text;
 begin
-  foreach t in array array['announcements','events','reminders','settings','class_cancellations'] loop
+  foreach t in array array['announcements','events','reminders','settings','class_cancellations','class_changes'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "public read"  on public.%I', t);
     execute format('drop policy if exists "admin write"  on public.%I', t);

@@ -16,7 +16,7 @@ const okUrl=u=>/^https?:\/\//i.test(u||"");
 if(!window.SB){show("cfg");return}
 
 // ---- what each tab edits ----
-const TABLE={cancellations:"class_cancellations"},tbl=k=>TABLE[k]||k;
+const TABLE={cancellations:"class_cancellations",changes:"class_changes"},tbl=k=>TABLE[k]||k;
 const TABS={
  announcements:{label:"Announcements",one:"announcement",
   order:q=>q.order("posted_on",{ascending:false}).order("id",{ascending:false}),
@@ -44,6 +44,17 @@ const TABS={
    {k:"lab",l:"Applies to",t:"select",o:[["all","Everyone"],["A","Lab A only"],["B","Lab B only"]],def:"all"},
    {k:"note",l:"Reason (optional)",t:"text",ph:"Instructor absent"}],
   row:r=>`<span class="tag">${fmt(r.cancel_date)}</span> <span class="mut sm-t">${new Date(r.cancel_date+"T00:00").toLocaleDateString("en-PH",{weekday:"long"})}</span><h3>${esc(r.subject)}</h3><p class="mut sm-t">${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.note?" · "+esc(r.note):""}</p>`},
+ changes:{label:"Time changes",one:"time change",
+  order:q=>q.order("change_date",{ascending:false}),
+  fields:[
+   {k:"change_date",l:"Date",t:"date",def:today,req:1},
+   {k:"subject",l:"Subject",t:"select",o:[...new Set((typeof SCHED!=="undefined"?SCHED:[]).map(c=>c.h))].map(x=>[x,x])},
+   {k:"lab",l:"Applies to",t:"select",o:[["all","Everyone"],["A","Lab A only"],["B","Lab B only"]],def:"all"},
+   {k:"new_start",l:"New start time",t:"time",req:1},
+   {k:"new_end",l:"New end time",t:"time",req:1},
+   {k:"new_room",l:"New room (optional)",t:"text",ph:"Leave blank if same room"},
+   {k:"note",l:"Reason (optional)",t:"text",ph:"Instructor moved it"}],
+  row:r=>`<span class="tag b">${fmt(r.change_date)}</span> <span class="mut sm-t">${new Date(r.change_date+"T00:00").toLocaleDateString("en-PH",{weekday:"long"})}</span><h3>${esc(r.subject)}</h3><p class="mut sm-t">${fmtT(r.new_start)} – ${fmtT(r.new_end)}${r.new_room?" · "+esc(r.new_room):""} · ${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.note?" · "+esc(r.note):""}</p>`},
  reminders:{label:"Reminders",one:"reminder",
   order:q=>q.order("grp").order("id"),
   fields:[
@@ -173,6 +184,7 @@ async function saveItem(){
   if(f.req&&!v){msg.textContent=`"${f.l}" is required.`;$("#f-"+f.k).focus();return}
   vals[f.k]=f.num?Number(v):(f.t==="time"&&!v?null:v);
  }
+ if(cur==="changes"&&vals.new_end<=vals.new_start){msg.textContent="The end time must be after the start time.";$("#f-new_end").focus();return}
  btn.disabled=true;
  const q=editing?SB.from(tbl(cur)).update(vals).eq("id",editing.id):SB.from(tbl(cur)).insert(vals);
  const {data,error}=await q.select();

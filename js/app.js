@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,"0");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // D = the content. With Supabase connected it starts empty (or from cache) and is filled by loadRemote().
-const D={ann:ANN,ev:EV,rem:REM,quiz:QUIZ_URL,cx:CANCEL};
-if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.cx=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}D.quiz=D.quiz||QUIZ_URL}
+const D={ann:ANN,ev:EV,rem:REM,quiz:QUIZ_URL,cx:CANCEL,ch:CHANGES};
+if(window.SB){D.ann=[];D.ev=[];D.rem=[];D.cx=[];D.ch=[];D.quiz="";try{const c=JSON.parse(localStorage.getItem("bsit-cache")||"null");if(c)Object.assign(D,c)}catch(e){}D.quiz=D.quiz||QUIZ_URL}
 const fmtT=t=>{if(!t)return"";const[h,m]=String(t).split(":").map(Number),ap=h>=12?"PM":"AM";return `${h%12||12}:${pad(m)} ${ap}`};
 const fmtPosted=iso=>{try{return new Date(iso).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Manila"})}catch(e){return""}};
 const rel=iso=>{const n=Math.round((new Date(iso+"T00:00")-new Date(todayISO()+"T00:00"))/864e5);return n<0?"":n==0?"Today":n==1?"Tomorrow":"in "+n+" days"};
@@ -59,7 +59,9 @@ const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
 const mine=()=>SCHED.filter(c=>c.lab=="all"||c.lab==lab).sort((x,y)=>x.day-y.day||mins(x.s)-mins(y.s));
 const dow=iso=>new Date(iso+"T00:00").getDay();
 const cxOf=(iso,c)=>D.cx.find(x=>x.d==iso&&x.h==c.h&&(x.lab=="all"||x.lab==lab));
-const clsHTML=(c,st,x)=>`<div class="it cls ${x?"off":st||""}"><span class="tag ${c.lab=="all"?"b":"g"}">${c.lab=="all"?"Everyone":"Lab "+c.lab}</span>${x?' <span class="tag">Cancelled</span>':st=="now"?' <span class="tag">Now</span>':st=="next"?' <span class="tag b">Up next</span>':""}<h3>${esc(c.h)}</h3><p class="mut" style="font-size:14px">${fmtT(c.s)} – ${fmtT(c.e)} · ${esc(c.r)}</p>${x&&x.note?`<p style="font-size:14px;font-weight:600">${esc(x.note)}</p>`:""}</div>`;
+const chOf=(iso,c)=>D.ch.find(x=>x.d==iso&&x.h==c.h&&(x.lab=="all"||x.lab==lab));
+const eff=(iso,c)=>{const x=chOf(iso,c);return x?{...c,s:x.s,e:x.e,r:x.r||c.r,mv:{s:c.s,e:c.e,note:x.note}}:c};
+const clsHTML=(c,st,x)=>`<div class="it cls ${x?"off":st||""}"><span class="tag ${c.lab=="all"?"b":"g"}">${c.lab=="all"?"Everyone":"Lab "+c.lab}</span>${x?' <span class="tag">Cancelled</span>':""}${!x&&c.mv?' <span class="tag b">Moved</span>':""}${!x&&st=="now"?' <span class="tag">Now</span>':!x&&st=="next"?' <span class="tag b">Up next</span>':""}<h3>${esc(c.h)}</h3><p class="mut" style="font-size:14px">${fmtT(c.s)} – ${fmtT(c.e)} · ${esc(c.r)}${c.mv?`<br><span class="was">Usually ${fmtT(c.mv.s)} – ${fmtT(c.mv.e)}</span>`:""}</p>${x&&x.note?`<p style="font-size:14px;font-weight:600">${esc(x.note)}</p>`:!x&&c.mv&&c.mv.note?`<p style="font-size:14px;font-weight:600">${esc(c.mv.note)}</p>`:""}</div>`;
 function drawSched(){
  $("#labs").innerHTML='<span class="lbl">My lab group:</span>'+["A","B"].map(l=>`<button class="chip" aria-pressed="${l==lab}" data-lab="${l}">Lab ${l}</button>`).join("")+(SCHED.some(c=>c.lab==lab)?"":`<span class="mut" style="font-size:14px">Lab ${lab} schedule coming soon. Showing shared classes only.</span>`);
  const all=mine(),today=todayISO(),now=new Date(),nm=now.getHours()*60+now.getMinutes();
@@ -69,13 +71,15 @@ function drawSched(){
  for(let i=1;i<=n;i++){const iso=`${scy}-${pad(scm+1)}-${pad(i)}`,dc=all.filter(x=>x.day==dow(iso)),c=dc.filter(x=>!cxOf(iso,x)).length;
   h+=`<button class="day ${dc.length?"cl":""} ${dc.length&&!c?"cx":""} ${iso==today?"td":""} ${iso==ssel?"sel":""}" data-sd="${iso}">${i}${dc.length?`<span class="cn">${c||"✕"}</span>`:""}</button>`}
  $("#scal").innerHTML=h;
- const d=dow(ssel),list=all.filter(c=>c.day==d);
+ const d=dow(ssel),list=all.filter(c=>c.day==d).map(c=>eff(ssel,c)).sort((x,y)=>mins(x.s)-mins(y.s));
  let nowI=-1,nextI=-1;
  if(ssel==today){nowI=list.findIndex(c=>!cxOf(ssel,c)&&mins(c.s)<=nm&&nm<mins(c.e));nextI=list.findIndex(c=>!cxOf(ssel,c)&&mins(c.s)>nm)}
  $("#sd-t").textContent=DAYN[d]+", "+fmt(ssel)+(ssel==today?" (today)":"")+" · Lab "+lab;
  $("#sd").innerHTML=list.length?list.map((c,i)=>clsHTML(c,i==nowI?"now":i==nextI?"next":"",cxOf(ssel,c))).join(""):'<p class="mut" style="margin-top:12px">No classes. Enjoy the free day!</p>';
  const up=D.cx.filter(x=>x.d>=today&&(x.lab=="all"||x.lab==lab)).slice(0,5);
  $("#cxn").innerHTML=up.length?`<div class="notice"><b>No class:</b> ${up.map(x=>`${esc(x.h)} on ${new Date(x.d+"T00:00").toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"})}${x.note?" ("+esc(x.note)+")":""}`).join(" · ")}</div>`:"";
+ const upc=D.ch.filter(x=>x.d>=today&&(x.lab=="all"||x.lab==lab)).slice(0,5);
+ $("#cxn").innerHTML+=upc.length?`<div class="notice b"><b>Time change:</b> ${upc.map(x=>`${esc(x.h)} on ${new Date(x.d+"T00:00").toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"})} → ${fmtT(x.s)} – ${fmtT(x.e)}${x.r?" · "+esc(x.r):""}`).join(" · ")}</div>`:"";
  const td=now.getDay();
  $("#sw").innerHTML=DAYS.map(d=>{const l=all.filter(c=>c.day==d);return `<div class="wk ${d==td?"tdy":""}"><b>${DAYN[d].slice(0,3)}</b><div>${l.length?l.map(c=>`<p><span class="mut">${fmtT(c.s)}</span> ${esc(c.h)}${c.lab!="all"?` <span class="tag g">Lab ${c.lab}</span>`:""}</p>`).join(""):'<p class="mut">No classes</p>'}</div></div>`}).join("");
 }
@@ -97,20 +101,22 @@ q.addEventListener("click",e=>{if(!okUrl(D.quiz)){e.preventDefault();const t=$("
 async function loadRemote(){
  if(!window.SB)return;
  try{
-  const [a,e,r,s,cx]=await Promise.all([
+  const [a,e,r,s,cx,ch]=await Promise.all([
    SB.from("announcements").select("*").order("posted_on",{ascending:false}).order("id",{ascending:false}),
    SB.from("events").select("*").order("event_date").order("event_time",{nullsFirst:false}),
    SB.from("reminders").select("*").order("grp").order("id"),
    SB.from("settings").select("*").eq("key","quiz_url"),
-   SB.from("class_cancellations").select("*").order("cancel_date")]);
+   SB.from("class_cancellations").select("*").order("cancel_date"),
+   SB.from("class_changes").select("*").order("change_date")]);
   for(const x of [a,e,r,s])if(x.error)throw x.error;
   D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
   D.ev=e.data.map(x=>({d:x.event_date,k:x.kind,h:x.title,tm:x.event_time}));
   D.rem=r.data.map(x=>({g:x.grp,id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
   // cancellations are optional: if the SQL hasn't been run yet, the rest of the site still works
   D.cx=cx.error?[]:cx.data.map(x=>({d:x.cancel_date,h:x.subject,lab:x.lab,note:x.note}));
+  D.ch=ch.error?[]:ch.data.map(x=>({d:x.change_date,h:x.subject,lab:x.lab,s:String(x.new_start).slice(0,5),e:String(x.new_end).slice(0,5),r:x.new_room,note:x.note}));
   D.quiz=(s.data[0]&&s.data[0].value)||QUIZ_URL;
-  try{localStorage.setItem("bsit-cache",JSON.stringify({ann:D.ann,ev:D.ev,rem:D.rem,cx:D.cx,quiz:D.quiz}))}catch(_){}
+  try{localStorage.setItem("bsit-cache",JSON.stringify({ann:D.ann,ev:D.ev,rem:D.rem,cx:D.cx,ch:D.ch,quiz:D.quiz}))}catch(_){}
   render();drawCal();drawSched();setQuiz();
  }catch(err){console.warn("Could not load live content:",err)}
 }

@@ -47,4 +47,9 @@ const SCHED = [
 const CANCEL = [
  // {d:"2026-12-02",h:"SOCSI 1100",lab:"all",note:"Instructor absent"}
 ];
+// ---- TIME CHANGES for one date (only used when Supabase is NOT connected; otherwise use the admin panel) ----
+// d = date   h = subject   lab = "all"|"A"|"B"   s/e = new start/end ("HH:MM")   r = new room (optional)   note = reason (optional)
+const CHANGES = [
+ // {d:"2026-12-02",h:"SOCSI 1100",lab:"all",s:"10:00",e:"11:30",r:"",note:"Moved"}
+];
 // ==================================

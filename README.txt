@@ -17,3 +17,7 @@ Files: index.html | admin.html | css/ | js/config.js | js/supa.js | js/app.js | 
 CANCELLING A CLASS FOR ONE DAY
 Admin > Cancelled classes > pick the date + subject (+ Lab A / Lab B / Everyone). The regular weekly schedule stays the same.
 If you set up Supabase BEFORE this feature, run supabase/migration-add-cancellations.sql once in the SQL Editor.
+
+MOVING A CLASS TO A DIFFERENT TIME FOR ONE DAY
+Admin > Time changes > pick the date + subject + new start/end (and room if it changed). Regular schedule stays the same.
+Run supabase/migration-add-time-changes.sql once in the SQL Editor.

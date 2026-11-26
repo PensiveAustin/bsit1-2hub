@@ -140,6 +140,8 @@ h1.pg+.mut{font-size:18px;max-width:56ch}
 .cls.off h3{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mut)}
 .day.cx{border-style:dashed}.day.cx .cn{color:var(--t-imp-ink)}
 .notice{margin:8px 0 4px;padding:12px 16px;border:2px solid var(--bd);border-radius:10px;background:var(--yel);color:var(--yel-ink);box-shadow:3px 3px 0 var(--sh);font-size:15px}
+.notice.b{background:var(--pri);color:#fff}
+.was{text-decoration:line-through;opacity:.8}
 /* ============ Reminders ============ */
 .cb{display:flex;gap:14px;align-items:flex-start;padding:14px 10px;margin:0 -10px;border-top:2px dashed var(--line);border-radius:10px;cursor:pointer;transition:background .15s}
 .cb:hover{background:var(--soft)}
