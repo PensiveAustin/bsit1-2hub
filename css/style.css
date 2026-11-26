@@ -49,7 +49,7 @@ p{margin:0}a{color:inherit;text-decoration:none}
 .brand{font:700 16px/1.2 var(--px);display:flex;align-items:center;gap:10px;margin-right:auto;text-transform:uppercase;letter-spacing:.03em}
 .brand svg{width:30px;height:30px;flex:none;border:2px solid var(--bd);border-radius:6px;box-shadow:2px 2px 0 var(--sh);image-rendering:pixelated}
 .links{display:flex;gap:2px;padding:4px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
-.nl{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;border-radius:8px;font-weight:600;font-size:15px;color:var(--mut);transition:background .15s,color .15s}
+.nl{min-height:40px;padding:0 11px;display:inline-flex;align-items:center;gap:7px;border-radius:8px;font-weight:600;font-size:14px;white-space:nowrap;color:var(--mut);transition:background .15s,color .15s}
 .nl:hover{background:var(--card);color:var(--ink)}
 .nl[aria-current=page]{background:var(--act-bg);color:var(--act-ink)}
 .qb{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:10px;background:var(--yel);color:var(--yel-ink);font-weight:800;border:2px solid var(--bd);box-shadow:3px 3px 0 var(--sh);white-space:nowrap;transition:transform .1s,box-shadow .1s}
@@ -177,9 +177,10 @@ footer{text-align:center;padding:0 20px 36px;font:400 11px var(--px);text-transf
  .cal{gap:3px}.day{min-height:46px;padding:4px 6px}
  #toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:2px solid var(--bd);border-radius:20px 20px 0 0;z-index:5}
- .tabs .nl{flex-direction:column;gap:2px;justify-content:center;min-height:56px;border-radius:12px;font-size:10px;padding:6px 0}
+ .tabs .nl{flex-direction:column;gap:2px;justify-content:center;min-height:56px;border-radius:12px;font-size:10px;padding:6px 0;white-space:normal;text-align:center;line-height:1.1}
  .tabs .ic{width:22px;height:22px}
 }
+@media (min-width:701px) and (max-width:1000px){.links .ic{display:none}.links .nl{padding:0 9px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.view.on{animation:none}}
 
 /* ============ Intro splash (brand starts centred, then flies to the top-left) ============ */
