@@ -26,6 +26,10 @@ NO CLASS DAYS (holiday / typhoon)
 Admin > No class days > pick the date (or a range) and who it applies to. Every class on those dates shows as cancelled.
 Run supabase/migration-add-no-class-days.sql once in the SQL Editor.
 
+QUIZ ON THE ACTIVITY CALENDAR
+Admin > Activities > Kind now has "Quiz (green)" next to Activity and Deadline.
+If you set up Supabase BEFORE this feature, run supabase/migration-add-quiz-kind.sql once in the SQL Editor.
+
 INTRO SPLASH
 js/splash.js + the "Intro splash" block at the bottom of css/style.css. It plays on every page load (skipped for people who turned on "reduce motion").
 

@@ -33,9 +33,9 @@ const TABS={
   fields:[
    {k:"event_date",l:"Date",t:"date",def:today,req:1},
    {k:"event_time",l:"Time (optional)",t:"time"},
-   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"]],def:"ev"},
+   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"],["qz","Quiz (green)"]],def:"ev"},
    {k:"title",l:"Title",t:"text",req:1}],
-  row:r=>`<span class="tag ${r.kind==="ev"?"b":""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${r.kind==="ev"?"Activity":"Deadline"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
+  row:r=>`<span class="tag ${({ev:"b",qz:"g"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",dl:"Deadline",qz:"Quiz"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
  cancellations:{label:"Cancelled classes",one:"class cancellation",
   order:q=>q.order("cancel_date",{ascending:false}),
   fields:[

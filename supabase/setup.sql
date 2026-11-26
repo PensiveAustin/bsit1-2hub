@@ -23,7 +23,7 @@ create table if not exists public.events (
   id         bigint generated always as identity primary key,
   event_date date   not null,
   event_time time,                                         -- optional start time
-  kind       text   not null check (kind in ('ev','dl')),  -- ev = activity, dl = deadline
+  kind       text   not null check (kind in ('ev','dl','qz')),  -- ev = activity, dl = deadline, qz = quiz
   title      text   not null,
   created_at timestamptz not null default now()
 );
