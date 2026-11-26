@@ -139,17 +139,17 @@ async function loadRemote(){
 // ---- pixel mascot: types with both hands ----
 (function(){
  const ns="http://www.w3.org/2000/svg",kg=$("#keys");
- for(let r=0;r<2;r++)for(let k=0;k<9;k++){const e=document.createElementNS(ns,"rect");e.setAttribute("x",218+k*5);e.setAttribute("y",93+r*5);e.setAttribute("width",3);e.setAttribute("height",3);e.setAttribute("fill",(r+k)%7==3?"#5AA0EB":"#46597D");kg.appendChild(e)}
+ for(let r=0;r<2;r++)for(let k=0;k<9;k++){const e=document.createElementNS(ns,"rect");e.setAttribute("x",230+k*5);e.setAttribute("y",93+r*5);e.setAttribute("width",3);e.setAttribute("height",3);e.setAttribute("fill",(r+k)%7==3?"#5AA0EB":"#46597D");kg.appendChild(e)}
  const keys=[...kg.children],T=["Welcome BSIT 1-2 Peeps","This is our section hub"],l=[$("#l1"),$("#l2")],cur=$("#cur"),hl=$("#hl"),hr=$("#hr");
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){l[0].textContent=T[0];l[1].textContent=T[1];cur.remove();return}
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const place=i=>{cur.setAttribute("y",i?55:41);cur.setAttribute("x",34+(l[i].getComputedTextLength()||0)+1)};
  let n=0,last=null;
- function press(){const side=n++%2;(side?hr:hl).setAttribute("transform","translate(0,-3)");(side?hl:hr).setAttribute("transform","");
+ function press(){const side=n++%2;(side?hr:hl).setAttribute("transform","translate(0,-2)");(side?hl:hr).setAttribute("transform","");
   const k=keys[Math.floor(Math.random()*keys.length)];if(last)last.setAttribute("fill",last.dataset.f);k.dataset.f=k.getAttribute("fill");k.setAttribute("fill","#FFC933");last=k;
   setTimeout(()=>{hl.setAttribute("transform","");hr.setAttribute("transform","")},70)}
- setInterval(()=>{const t=Date.now();cur.style.opacity=(t/450|0)%2?0:1;const b=t%4200<130;for(const id of["e1","e2"])$("#"+id).setAttribute("height",b?1:5);
-  $("#clouds").setAttribute("transform",`translate(${(t/400|0)%340-30},0)`);$("#mas").setAttribute("transform",`translate(0,${(t/900|0)%2})`)},100);
+ setInterval(()=>{const t=Date.now();cur.style.opacity=(t/450|0)%2?0:1;const b=t%4200<130;for(const id of["e1","e2"]){const e=$("#"+id);e.setAttribute("y",b?56:52);e.setAttribute("height",b?2:6)}$("#eh").style.display=b?"none":"";
+  $("#clouds").setAttribute("transform",`translate(${(t/400|0)%340-30},0)`);$("#mas").setAttribute("transform",`translate(0,${((t/900|0)%2)*2})`)},100);
  (async function loop(){await window.introDone;for(;;){l[0].textContent=l[1].textContent="";place(0);await wait(700);
   for(let i=0;i<2;i++){for(const ch of T[i]){l[i].textContent+=ch;place(i);press();await wait(85+Math.random()*60)}await wait(i?2800:500);if(!i)place(1)}}})();
 })();
