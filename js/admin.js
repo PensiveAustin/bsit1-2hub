@@ -28,7 +28,7 @@ const TABS={
    {k:"body",l:"Details",t:"textarea"},
    {k:"posted_by",l:"Posted by",t:"text",ph:"Officer / Instructor"}],
   row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}${r.posted_time?" · "+fmtT(r.posted_time):""}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
- events:{label:"Calendar",one:"calendar event",
+ events:{label:"Activities",one:"activity",
   order:q=>q.order("event_date"),
   fields:[
    {k:"event_date",l:"Date",t:"date",def:today,req:1},
@@ -55,6 +55,7 @@ const TABS={
 };
 
 let cur="announcements",rows=[],editing=null;
+const sel=new Set();
 const pane=$("#pane");
 
 // ---- login / logout ----
@@ -81,16 +82,16 @@ $("#gb").addEventListener("click",async()=>{
  const {error}=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
  if(error)m.textContent=error.message;
 });
-$("#out").addEventListener("click",async()=>{await SB.auth.signOut();rows=[];editing=null;show("login")});
+$("#out").addEventListener("click",async()=>{await SB.auth.signOut();rows=[];editing=null;sel.clear();show("login")});
 
 // ---- tabs ----
 function drawTabs(){
  $("#tabs").innerHTML=[...Object.keys(TABS),"settings"].map(k=>`<button class="chip" type="button" data-tab="${k}" aria-pressed="${k===cur}">${k==="settings"?"Settings":TABS[k].label}</button>`).join("");
 }
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b||b.dataset.tab===cur)return;cur=b.dataset.tab;editing=null;load()});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b||b.dataset.tab===cur)return;cur=b.dataset.tab;editing=null;sel.clear();load()});
 
 async function load(){
- drawTabs();
+ drawTabs();sel.clear();
  if(cur==="settings")return drawSettings();
  const mine=cur;pane.innerHTML='<p class="mut">Loading…</p>';
  const {data,error}=await TABS[mine].order(SB.from(tbl(mine)).select("*"));
@@ -110,18 +111,42 @@ function fieldHTML(f,v){
 
 function drawPane(){
  const T=TABS[cur];
- const list=rows.map(r=>`<div class="item"><div>${T.row(r)}</div><div class="row"><button class="bs sm" type="button" data-edit="${r.id}">Edit</button><button class="bs sm danger" type="button" data-del="${r.id}">Delete</button></div></div>`).join("")||'<p class="mut">Nothing yet. Add your first one.</p>';
+ const list=rows.map(r=>`<div class="item"><label class="pick"><input type="checkbox" data-pick="${r.id}" aria-label="Select" ${sel.has(String(r.id))?"checked":""}></label><div>${T.row(r)}</div><div class="row"><button class="bs sm" type="button" data-edit="${r.id}">Edit</button><button class="bs sm danger" type="button" data-del="${r.id}">Delete</button></div></div>`).join("")||'<p class="mut">Nothing yet. Add your first one.</p>';
  const fields=T.fields.map(f=>{const dv=typeof f.def==="function"?f.def():f.def;return fieldHTML(f,editing?editing[f.k]:dv)}).join("");
- pane.innerHTML=`<section class="box"><div class="hd"><h2>${T.label} (${rows.length})</h2></div>${list}</section>
+ pane.innerHTML=`<section class="box"><div class="hd"><h2>${T.label} (${rows.length})</h2></div>${rows.length?`<div class="bar"><label class="pick"><input type="checkbox" id="selall"> Select all</label><button class="bs sm danger" type="button" id="delsel" disabled>Delete selected</button></div>`:""}${list}</section>
 <section class="box" id="formbox"><div class="hd"><h2>${editing?"Edit":"Add"} ${T.one}</h2></div>
 <form id="ef" novalidate>${fields}<div class="row"><button class="bp" type="submit" id="sb">${editing?"Save changes":"Add"}</button>${editing?'<button class="bs" type="button" id="cancel">Cancel</button>':""}</div><p class="err" id="fmsg" role="alert"></p></form></section>`;
+ syncSel();
 }
+function syncSel(){
+ const all=$("#selall"),btn=$("#delsel");if(!all||!btn)return;
+ const n=rows.filter(r=>sel.has(String(r.id))).length;
+ all.checked=n>0&&n===rows.length;all.indeterminate=n>0&&n<rows.length;
+ btn.disabled=!n;btn.textContent=n?`Delete selected (${n})`:"Delete selected";
+}
+pane.addEventListener("change",e=>{
+ if(cur==="settings")return;
+ if(e.target.id==="selall"){
+  rows.forEach(r=>e.target.checked?sel.add(String(r.id)):sel.delete(String(r.id)));
+  pane.querySelectorAll("[data-pick]").forEach(c=>c.checked=e.target.checked);syncSel();return}
+ if(e.target.matches("[data-pick]")){
+  e.target.checked?sel.add(e.target.dataset.pick):sel.delete(e.target.dataset.pick);syncSel()}
+});
 
 pane.addEventListener("click",async e=>{
  if(cur==="settings")return;
  const ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
  if(ed){editing=rows.find(r=>String(r.id)===ed.dataset.edit)||null;drawPane();$("#formbox").scrollIntoView({behavior:"smooth",block:"start"});return}
  if(e.target.id==="cancel"){editing=null;drawPane();return}
+ if(e.target.id==="delsel"){
+  const ids=rows.filter(r=>sel.has(String(r.id))).map(r=>r.id);if(!ids.length)return;
+  if(!confirm(`Delete ${ids.length} selected item${ids.length>1?"s":""}? This can't be undone.`))return;
+  e.target.disabled=true;
+  const {data,error}=await SB.from(tbl(cur)).delete().in("id",ids).select();
+  if(error){e.target.disabled=false;return toast("Error: "+error.message)}
+  if(!data.length){e.target.disabled=false;return toast("Nothing was deleted. Is this account set up as an admin?")}
+  if(editing&&ids.includes(editing.id))editing=null;
+  toast(`Deleted ${data.length}`);load();return}
  if(dl){
   const r=rows.find(x=>String(x.id)===dl.dataset.del);if(!r)return;
   if(!confirm(`Delete "${r.title||r.subject}"? This can't be undone.`))return;

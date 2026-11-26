@@ -27,8 +27,10 @@ const SCHED = [
  {day:2,s:"08:30",e:"10:00",h:"SOCSI 1100",r:"CLR 205",lab:"all"},
  {day:2,s:"10:00",e:"11:30",h:"ENSCI 1100",r:"CLR 205",lab:"all"},
  {day:2,s:"13:00",e:"16:00",h:"COMSCI 1201 LAB",r:"CLR 213",lab:"A"},
+ {day:2,s:"13:00",e:"16:00",h:"COMSCI 1200 LAB",r:"CLR 212",lab:"B"},
  // Wednesday
  {day:3,s:"07:00",e:"10:00",h:"COMSCI 1200 LAB",r:"CLR 212",lab:"A"},
+ {day:3,s:"07:00",e:"10:00",h:"COMSCI 1201 LAB",r:"CLR 213",lab:"B"},
  // Thursday
  {day:4,s:"10:00",e:"11:30",h:"COMM 1100",r:"CLR 205",lab:"all"},
  {day:4,s:"13:00",e:"15:00",h:"COMSCI 1201",r:"CLR 202",lab:"all"},
