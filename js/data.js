@@ -8,14 +8,13 @@ const ANN = [
  {t:"Class",d:"2026-11-20",h:"[Announcement title]",b:"[Announcement details go here.]",by:"[Officer / Instructor]"},
  {t:"Event",d:"2026-11-18",h:"[Announcement title]",b:"[Announcement details go here.]",by:"[Officer / Instructor]"},
  {t:"Class",d:"2026-11-15",h:"[Announcement title]",b:"[Announcement details go here.]",by:"[Officer / Instructor]"}];
-// k = ev (activity, blue) | dl (deadline, yellow) | qz (quiz, green)
+// k = ev (activity, blue) | dl (deadline, yellow) | qz (quiz, green) | ex (exam, red)
 const EV = [
  {d:"2026-11-27",k:"ev",h:"[Activity name]"},{d:"2026-12-04",k:"dl",h:"[Deadline name]"},
- {d:"2026-12-11",k:"ev",h:"[Activity name]"},{d:"2026-12-18",k:"dl",h:"[Deadline name]"},{d:"2026-12-22",k:"ev",h:"[Activity name]"}];
-// g = 1 (Due soon) | 2 (Bring / prepare)   id must be unique
+ {d:"2026-12-11",k:"qz",h:"[Quiz name]"},{d:"2026-12-18",k:"dl",h:"[Deadline name]"},{d:"2026-12-22",k:"ev",h:"[Activity name]"}];
+// To-bring list (id must be unique)
 const REM = [
- {g:1,id:"a",h:"[Submit requirement]",s:"Due [DATE]"},{g:1,id:"b",h:"[Project deadline]",s:"Due [DATE]"},{g:1,id:"c",h:"[Payment / contribution]",s:"Until [DATE]"},
- {g:2,id:"d",h:"[Item to bring]",s:"For [ACTIVITY]"},{g:2,id:"e",h:"[Uniform / dress code]",s:"On [DATE]"},{g:2,id:"f",h:"[Materials to prepare]",s:"For [SUBJECT]"}];
+ {id:"d",h:"[Item to bring]",s:"For [ACTIVITY]"},{id:"e",h:"[Uniform / dress code]",s:"On [DATE]"},{id:"f",h:"[Materials to prepare]",s:"For [SUBJECT]"}];
 // ---- WEEKLY CLASS SCHEDULE (BSIT 1-2) ----
 // day: 1=Mon ... 6=Sat   s/e = start/end (24h "HH:MM")   lab: "all" (everyone) | "A" | "B"
 const SCHED = [

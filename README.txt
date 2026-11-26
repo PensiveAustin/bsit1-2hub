@@ -26,9 +26,14 @@ NO CLASS DAYS (holiday / typhoon)
 Admin > No class days > pick the date (or a range) and who it applies to. Every class on those dates shows as cancelled.
 Run supabase/migration-add-no-class-days.sql once in the SQL Editor.
 
-QUIZ ON THE ACTIVITY CALENDAR
-Admin > Activities > Kind now has "Quiz (green)" next to Activity and Deadline.
-If you set up Supabase BEFORE this feature, run supabase/migration-add-quiz-kind.sql once in the SQL Editor.
+TO-DO CALENDAR (was Activities)
+Admin > To-do > pick the date, the Kind and a title. Kinds: Activity (blue), Deadline (yellow), Quiz (green), Exam (red).
+Students tick items off on the To-do page or the home page (saved on their own device). "To-do left" on the home page counts upcoming To-do items that are not ticked yet.
+
+TO-BRING (was Reminders)
+Admin > To-bring > add what to bring or prepare, with an optional note and time. Students tick items off as they pack (saved on their own device).
+
+If you set up Supabase BEFORE these changes, run supabase/migration-add-todo-kinds.sql once in the SQL Editor.
 
 INTRO SPLASH
 js/splash.js + the "Intro splash" block at the bottom of css/style.css. It plays on every page load (skipped for people who turned on "reduce motion").

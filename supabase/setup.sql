@@ -23,14 +23,14 @@ create table if not exists public.events (
   id         bigint generated always as identity primary key,
   event_date date   not null,
   event_time time,                                         -- optional start time
-  kind       text   not null check (kind in ('ev','dl','qz')),  -- ev = activity, dl = deadline, qz = quiz
+  kind       text   not null check (kind in ('ev','dl','qz','ex')),  -- ev = activity, dl = deadline, qz = quiz, ex = exam
   title      text   not null,
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.reminders (
   id         bigint generated always as identity primary key,
-  grp        smallint not null check (grp in (1,2)),       -- 1 = Due soon, 2 = Bring / prepare
+  grp        smallint not null default 2 check (grp in (1,2)),  -- no longer used by the site (kept so old rows stay valid)
   title      text   not null,
   note       text   not null default '',
   due_time   time,                                         -- optional due time

@@ -28,14 +28,14 @@ const TABS={
    {k:"body",l:"Details",t:"textarea"},
    {k:"posted_by",l:"Posted by",t:"text",ph:"Officer / Instructor"}],
   row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}${r.posted_time?" · "+fmtT(r.posted_time):""}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
- events:{label:"Activities",one:"activity",
+ events:{label:"To-do",one:"to-do item",
   order:q=>q.order("event_date"),
   fields:[
    {k:"event_date",l:"Date",t:"date",def:today,req:1},
    {k:"event_time",l:"Time (optional)",t:"time"},
-   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"],["qz","Quiz (green)"]],def:"ev"},
+   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"],["qz","Quiz (green)"],["ex","Exam (red)"]],def:"ev"},
    {k:"title",l:"Title",t:"text",req:1}],
-  row:r=>`<span class="tag ${({ev:"b",qz:"g"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",dl:"Deadline",qz:"Quiz"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
+  row:r=>`<span class="tag ${({ev:"b",dl:"y",qz:"g"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",dl:"Deadline",qz:"Quiz",ex:"Exam"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
  cancellations:{label:"Cancelled classes",one:"class cancellation",
   order:q=>q.order("cancel_date",{ascending:false}),
   fields:[
@@ -63,14 +63,13 @@ const TABS={
    {k:"lab",l:"Applies to",t:"select",o:[["all","Everyone"],["A","Lab A only"],["B","Lab B only"]],def:"all"},
    {k:"note",l:"Reason (optional)",t:"text",ph:"Holiday, typhoon, etc."}],
   row:r=>`<span class="tag">${fmt(r.start_date)}${r.end_date!==r.start_date?" – "+fmt(r.end_date):""}</span><h3>No classes${r.note?": "+esc(r.note):""}</h3><p class="mut sm-t">${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.end_date!==r.start_date?" · "+(Math.round((new Date(r.end_date+"T00:00")-new Date(r.start_date+"T00:00"))/864e5)+1)+" days":""}</p>`},
- reminders:{label:"Reminders",one:"reminder",
-  order:q=>q.order("grp").order("id"),
+ reminders:{label:"To-bring",one:"to-bring item",
+  order:q=>q.order("id"),
   fields:[
-   {k:"grp",l:"List",t:"select",o:[["1","Due soon"],["2","Bring / prepare"]],def:"1",num:1},
-   {k:"title",l:"Title",t:"text",req:1},
-   {k:"note",l:"Note",t:"text",ph:"Due Dec 5"},
-   {k:"due_time",l:"Due time (optional)",t:"time"}],
-  row:r=>`<span class="tag ${r.grp===1?"":"b"}">${r.grp===1?"Due soon":"Bring / prepare"}</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}<p class="mut sm-t">${[r.due_time?"Due "+fmtT(r.due_time):"","Posted "+fmtPosted(r.created_at)].filter(Boolean).join(" · ")}</p>`}
+   {k:"title",l:"What to bring",t:"text",req:1,ph:"Bond paper"},
+   {k:"note",l:"Note",t:"text",ph:"For COMSCI 1200 on Dec 5"},
+   {k:"due_time",l:"Time (optional)",t:"time"}],
+  row:r=>`<span class="tag p">To bring</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}<p class="mut sm-t">${[r.due_time?"At "+fmtT(r.due_time):"","Posted "+fmtPosted(r.created_at)].filter(Boolean).join(" · ")}</p>`}
 };
 
 let cur="announcements",rows=[],editing=null;
