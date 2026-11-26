@@ -37,8 +37,8 @@ function render(){
  stats();
  $("#h-ann").innerHTML=D.ann.slice(0,3).map(annHTML).join("")||'<p class="mut">No announcements yet.</p>';
  const up=D.ev.filter(e=>e.d>=todayISO()&&!store[eid(e)]).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">All caught up!</p>';
- $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All packed!</p>';
- $("#r1").innerHTML=D.rem.map(remHTML).join("")||'<p class="mut">Nothing to bring yet.</p>';
+ $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All set!</p>';
+ $("#r1").innerHTML=D.rem.map(remHTML).join("")||'<p class="mut">Nothing to bring or prepare yet.</p>';
  drawAnn();
 }
 let filt="All";

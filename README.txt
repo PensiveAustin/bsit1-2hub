@@ -30,8 +30,8 @@ TO-DO CALENDAR (was Activities)
 Admin > To-do > pick the date, the Kind and a title. Kinds: Activity (blue), Deadline (yellow), Quiz (green), Exam (red).
 Students tick items off on the To-do page or the home page (saved on their own device). "To-do left" on the home page counts upcoming To-do items that are not ticked yet.
 
-TO-BRING (was Reminders)
-Admin > To-bring > add what to bring or prepare, with an optional note and time. Students tick items off as they pack (saved on their own device).
+TO-BRING / PREPARE (was Reminders)
+Admin > To-bring / Prepare > add what to bring or prepare (materials, or what to review for a quiz), with an optional note and time. Students tick items off when ready (saved on their own device).
 
 If you set up Supabase BEFORE these changes, run supabase/migration-add-todo-kinds.sql once in the SQL Editor.
 

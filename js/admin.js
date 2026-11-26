@@ -63,13 +63,13 @@ const TABS={
    {k:"lab",l:"Applies to",t:"select",o:[["all","Everyone"],["A","Lab A only"],["B","Lab B only"]],def:"all"},
    {k:"note",l:"Reason (optional)",t:"text",ph:"Holiday, typhoon, etc."}],
   row:r=>`<span class="tag">${fmt(r.start_date)}${r.end_date!==r.start_date?" – "+fmt(r.end_date):""}</span><h3>No classes${r.note?": "+esc(r.note):""}</h3><p class="mut sm-t">${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.end_date!==r.start_date?" · "+(Math.round((new Date(r.end_date+"T00:00")-new Date(r.start_date+"T00:00"))/864e5)+1)+" days":""}</p>`},
- reminders:{label:"To-bring",one:"to-bring item",
+ reminders:{label:"To-bring / Prepare",one:"to-bring / prepare item",
   order:q=>q.order("id"),
   fields:[
-   {k:"title",l:"What to bring",t:"text",req:1,ph:"Bond paper"},
+   {k:"title",l:"To bring / prepare",t:"text",req:1,ph:"Bond paper / Review Chapter 3"},
    {k:"note",l:"Note",t:"text",ph:"For COMSCI 1200 on Dec 5"},
    {k:"due_time",l:"Time (optional)",t:"time"}],
-  row:r=>`<span class="tag p">To bring</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}<p class="mut sm-t">${[r.due_time?"At "+fmtT(r.due_time):"","Posted "+fmtPosted(r.created_at)].filter(Boolean).join(" · ")}</p>`}
+  row:r=>`<span class="tag p">To-bring / prepare</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}<p class="mut sm-t">${[r.due_time?"At "+fmtT(r.due_time):"","Posted "+fmtPosted(r.created_at)].filter(Boolean).join(" · ")}</p>`}
 };
 
 let cur="announcements",rows=[],editing=null;
