@@ -11,7 +11,7 @@ const TC={Important:"",Class:"b",Event:"g"};
 let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
 const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
-const KL={ev:"Activity",dl:"Deadline",qz:"Quiz",ex:"Exam"},KT={ev:"b",dl:"y",qz:"g",ex:""},KP=["ex","qz","dl","ev"];
+const KL={ev:"Activity",dl:"Deadline",qz:"Quiz",ex:"Exam",pj:"Project"},KT={ev:"b",dl:"y",qz:"g",ex:"",pj:"p"},KP=["ex","qz","pj","dl","ev"];
 const eid=e=>e.id?"e"+e.id:"e"+e.d+"|"+e.h;
 const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}${rel(e.d)?" · "+rel(e.d):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
 const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b>${r.s?`<p class="mut" style="font-size:14px">${esc(r.s)}</p>`:""}${(r.tm||r.pa)?`<p class="mut" style="font-size:13px">${[r.tm?"Due "+fmtT(r.tm):"",r.pa?"Posted "+fmtPosted(r.pa):""].filter(Boolean).join(" · ")}</p>`:""}</div></label>`;

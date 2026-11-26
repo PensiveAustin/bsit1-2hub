@@ -27,7 +27,7 @@ Admin > No class days > pick the date (or a range) and who it applies to. Every 
 Run supabase/migration-add-no-class-days.sql once in the SQL Editor.
 
 TO-DO CALENDAR (was Activities)
-Admin > To-do > pick the date, the Kind and a title. Kinds: Activity (blue), Deadline (yellow), Quiz (green), Exam (red).
+Admin > To-do > pick the date, the Kind and a title. Kinds: Activity (blue), Deadline (yellow), Quiz (green), Exam (red), Project (purple).
 Students tick items off on the To-do page or the home page (saved on their own device). "To-do left" on the home page counts upcoming To-do items that are not ticked yet.
 
 TO-BRING / PREPARE (was Reminders)

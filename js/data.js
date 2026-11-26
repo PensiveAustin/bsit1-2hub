@@ -8,7 +8,7 @@ const ANN = [
  {t:"Class",d:"2026-11-20",h:"[Announcement title]",b:"[Announcement details go here.]",by:"[Officer / Instructor]"},
  {t:"Event",d:"2026-11-18",h:"[Announcement title]",b:"[Announcement details go here.]",by:"[Officer / Instructor]"},
  {t:"Class",d:"2026-11-15",h:"[Announcement title]",b:"[Announcement details go here.]",by:"[Officer / Instructor]"}];
-// k = ev (activity, blue) | dl (deadline, yellow) | qz (quiz, green) | ex (exam, red)
+// k = ev (activity, blue) | dl (deadline, yellow) | qz (quiz, green) | ex (exam, red) | pj (project, purple)
 const EV = [
  {d:"2026-11-27",k:"ev",h:"[Activity name]"},{d:"2026-12-04",k:"dl",h:"[Deadline name]"},
  {d:"2026-12-11",k:"qz",h:"[Quiz name]"},{d:"2026-12-18",k:"dl",h:"[Deadline name]"},{d:"2026-12-22",k:"ev",h:"[Activity name]"}];
