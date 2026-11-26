@@ -21,3 +21,10 @@ If you set up Supabase BEFORE this feature, run supabase/migration-add-cancellat
 MOVING A CLASS TO A DIFFERENT TIME FOR ONE DAY
 Admin > Time changes > pick the date + subject + new start/end (and room if it changed). Regular schedule stays the same.
 Run supabase/migration-add-time-changes.sql once in the SQL Editor.
+
+NO CLASS DAYS (holiday / typhoon)
+Admin > No class days > pick the date (or a range) and who it applies to. Every class on those dates shows as cancelled.
+Run supabase/migration-add-no-class-days.sql once in the SQL Editor.
+
+INTRO SPLASH
+js/splash.js + the "Intro splash" block at the bottom of css/style.css. It plays on every page load (skipped for people who turned on "reduce motion").

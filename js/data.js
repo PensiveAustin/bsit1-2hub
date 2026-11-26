@@ -52,4 +52,9 @@ const CANCEL = [
 const CHANGES = [
  // {d:"2026-12-02",h:"SOCSI 1100",lab:"all",s:"10:00",e:"11:30",r:"",note:"Moved"}
 ];
+// ---- NO CLASS DAYS (only used when Supabase is NOT connected; otherwise use the admin panel) ----
+// s = first day   e = last day (same as s for one day)   lab = "all"|"A"|"B"   note = reason (optional)
+const SUSPEND = [
+ // {s:"2026-12-08",e:"2026-12-08",lab:"all",note:"Holiday"}
+];
 // ==================================

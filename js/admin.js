@@ -16,7 +16,7 @@ const okUrl=u=>/^https?:\/\//i.test(u||"");
 if(!window.SB){show("cfg");return}
 
 // ---- what each tab edits ----
-const TABLE={cancellations:"class_cancellations",changes:"class_changes"},tbl=k=>TABLE[k]||k;
+const TABLE={cancellations:"class_cancellations",changes:"class_changes",suspensions:"class_suspensions"},tbl=k=>TABLE[k]||k;
 const TABS={
  announcements:{label:"Announcements",one:"announcement",
   order:q=>q.order("posted_on",{ascending:false}).order("id",{ascending:false}),
@@ -55,6 +55,14 @@ const TABS={
    {k:"new_room",l:"New room (optional)",t:"text",ph:"Leave blank if same room"},
    {k:"note",l:"Reason (optional)",t:"text",ph:"Instructor moved it"}],
   row:r=>`<span class="tag b">${fmt(r.change_date)}</span> <span class="mut sm-t">${new Date(r.change_date+"T00:00").toLocaleDateString("en-PH",{weekday:"long"})}</span><h3>${esc(r.subject)}</h3><p class="mut sm-t">${fmtT(r.new_start)} – ${fmtT(r.new_end)}${r.new_room?" · "+esc(r.new_room):""} · ${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.note?" · "+esc(r.note):""}</p>`},
+ suspensions:{label:"No class days",one:"no-class day",
+  order:q=>q.order("start_date",{ascending:false}),
+  fields:[
+   {k:"start_date",l:"From date",t:"date",def:today,req:1},
+   {k:"end_date",l:"To date (leave blank for one day)",t:"date"},
+   {k:"lab",l:"Applies to",t:"select",o:[["all","Everyone"],["A","Lab A only"],["B","Lab B only"]],def:"all"},
+   {k:"note",l:"Reason (optional)",t:"text",ph:"Holiday, typhoon, etc."}],
+  row:r=>`<span class="tag">${fmt(r.start_date)}${r.end_date!==r.start_date?" – "+fmt(r.end_date):""}</span><h3>No classes${r.note?": "+esc(r.note):""}</h3><p class="mut sm-t">${{all:"Everyone",A:"Lab A only",B:"Lab B only"}[r.lab]||esc(r.lab)}${r.end_date!==r.start_date?" · "+(Math.round((new Date(r.end_date+"T00:00")-new Date(r.start_date+"T00:00"))/864e5)+1)+" days":""}</p>`},
  reminders:{label:"Reminders",one:"reminder",
   order:q=>q.order("grp").order("id"),
   fields:[
@@ -160,7 +168,7 @@ pane.addEventListener("click",async e=>{
   toast(`Deleted ${data.length}`);load();return}
  if(dl){
   const r=rows.find(x=>String(x.id)===dl.dataset.del);if(!r)return;
-  if(!confirm(`Delete "${r.title||r.subject}"? This can't be undone.`))return;
+  if(!confirm(`Delete "${r.title||r.subject||"this entry"}"? This can't be undone.`))return;
   const {data,error}=await SB.from(tbl(cur)).delete().eq("id",r.id).select();
   if(error)return toast("Error: "+error.message);
   if(!data.length)return toast("Nothing was deleted. Is this account set up as an admin?");
@@ -184,6 +192,7 @@ async function saveItem(){
   if(f.req&&!v){msg.textContent=`"${f.l}" is required.`;$("#f-"+f.k).focus();return}
   vals[f.k]=f.num?Number(v):(f.t==="time"&&!v?null:v);
  }
+ if(cur==="suspensions"){if(!vals.end_date)vals.end_date=vals.start_date;if(vals.end_date<vals.start_date){msg.textContent="The last day can't be before the first day.";$("#f-end_date").focus();return}}
  if(cur==="changes"&&vals.new_end<=vals.new_start){msg.textContent="The end time must be after the start time.";$("#f-new_end").focus();return}
  btn.disabled=true;
  const q=editing?SB.from(tbl(cur)).update(vals).eq("id",editing.id):SB.from(tbl(cur)).insert(vals);
