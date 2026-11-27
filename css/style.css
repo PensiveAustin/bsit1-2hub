@@ -330,3 +330,12 @@ html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color
 .wg .nl2{position:absolute;left:0;right:0;height:0;border-top:2px dashed #FF5F56;z-index:3;pointer-events:none}
 .wg .nl2::before{content:"NOW";position:absolute;left:-2px;top:-9px;font:700 9px var(--px);background:#FF5F56;color:#fff;padding:1px 4px;border-radius:999px}
 .ec0{background:#2F5BEA}.ec1{background:#1F8A4C}.ec2{background:#C23B3B}.ec3{background:#7048E8}.ec4{background:#C46A00}.ec5{background:#0E8A9A}.ec6{background:#B0346E}.ec7{background:#5B7F1A}
+
+/* live clock */
+.clk{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--bd);border-radius:10px;background:var(--card);box-shadow:3px 3px 0 var(--sh);white-space:nowrap}
+.clk i{width:8px;height:8px;border-radius:50%;background:#FF5F56;animation:clkp 1.2s steps(2) infinite}
+.clk span{font-weight:600;font-size:13px;color:var(--mut)}
+.clk b{font:700 16px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+@keyframes clkp{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.clk i{animation:none}}
+@media (max-width:520px){.clk{margin-left:0;width:100%;justify-content:center}}

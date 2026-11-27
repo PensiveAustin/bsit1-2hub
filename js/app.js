@@ -252,3 +252,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
   for(let i=0;i<2;i++){for(const ch of T[i]){l[i].textContent+=ch;place(i);press();await wait(85+Math.random()*60)}await wait(i?2800:500);if(!i)place(1)}}})();
 })();
 render();drawCal();drawSched();route();setQuiz();loadRemote();
+
+// ---- live clock on the Schedule page ----
+(function(){const d=$("#clk-d"),t=$("#clk-t");if(!d||!t)return;
+ const tick=()=>{const n=new Date();d.textContent=n.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});t.textContent=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"})};
+ tick();setInterval(tick,1000)})();
