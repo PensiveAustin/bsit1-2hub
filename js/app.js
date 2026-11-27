@@ -121,10 +121,56 @@ function drawSched(){
  $("#cxn").innerHTML+=upc.length?`<div class="notice b"><b>Time change:</b> ${upc.map(x=>`${esc(x.h)} on ${new Date(x.d+"T00:00").toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"})} → ${fmtT(x.s)} – ${fmtT(x.e)}${x.r?" · "+esc(x.r):""}`).join(" · ")}</div>`:"";
  const td=now.getDay();
  $("#sw").innerHTML=DAYS.map(d=>{const l=all.filter(c=>c.day==d);return `<div class="wk ${d==td?"tdy":""}"><b>${DAYN[d].slice(0,3)}</b><div>${l.length?l.map(c=>`<p><span class="mut">${fmtT(c.s)}</span> ${esc(c.h)}${c.lab!="all"?` <span class="tag g">Lab ${c.lab}</span>`:""}</p>`).join(""):'<p class="mut">No classes</p>'}</div></div>`}).join("");
+ drawGrid();
 }
+
+// ---- schedule: optional week-grid view (Calendar / Week grid toggle) ----
+let svw="cal",gwk=null;
+try{const v=localStorage.getItem("bsit-view");if(v=="grid")svw="grid"}catch(e){}
+const isoOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const monOf=iso=>{const d=new Date(iso+"T00:00"),w=d.getDay();d.setDate(d.getDate()-(w==0?6:w-1));return isoOf(d)};
+const addDays=(iso,n)=>{const d=new Date(iso+"T00:00");d.setDate(d.getDate()+n);return isoOf(d)};
+const ecOf=h=>{const b=n=>String(n).replace(/\s*LAB$/i,""),u=[...new Set(SCHED.map(c=>b(c.h)))];return "ec"+(Math.max(0,u.indexOf(b(h)))%8)};
+function applyView(){
+ const g=svw=="grid";
+ $("#sv-cal").style.display=g?"none":"";$("#sv-wk").style.display=g?"none":"";$("#sv-grid").style.display=g?"":"none";
+ document.querySelectorAll("[data-vw]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vw==svw));
+}
+function drawGrid(){
+ const g=$("#wg");if(!g)return;
+ if(!gwk)gwk=monOf(todayISO());
+ const all=mine(),today=todayISO(),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ const days=DAYS.map(d=>({d,iso:addDays(gwk,d-1)}));
+ days.forEach(x=>{x.list=all.filter(c=>c.day==x.d).map(c=>{const e=eff(x.iso,c);return{...e,_x:!!cxOf(x.iso,c)}}).sort((a,b)=>mins(a.s)-mins(b.s)||mins(a.e)-mins(b.e));x.sp=spOf(x.iso)});
+ let lo=7,hi=17;
+ days.forEach(x=>x.list.forEach(c=>{lo=Math.min(lo,Math.floor(mins(c.s)/60));hi=Math.max(hi,Math.ceil(mins(c.e)/60))}));
+ const HH=52,H=(hi-lo)*HH,top=m=>(m-lo*60)/60*HH;
+ const a=new Date(gwk+"T00:00"),b=new Date(addDays(gwk,5)+"T00:00");
+ const mo=d=>d.toLocaleDateString("en-US",{month:"short"});
+ $("#gt").textContent=mo(a)+" "+a.getDate()+" – "+(mo(b)!=mo(a)?mo(b)+" ":"")+b.getDate();
+ let h='<div></div>'+days.map(x=>{const dt=new Date(x.iso+"T00:00");return `<div class="gh ${x.iso==today?"tdy":""} ${x.sp?"nc":""}">${DAYN[x.d].slice(0,3)}<b>${dt.getDate()}</b></div>`}).join("");
+ h+=`<div class="gt" style="height:${H}px">`+Array.from({length:hi-lo},(_,i)=>`<i style="top:${i*HH+(i?0:6)}px">${fmtT(pad(lo+i)+":00").replace(":00","")}</i>`).join("")+'</div>';
+ days.forEach(x=>{
+  // simple side-by-side split for overlapping classes
+  const cols=[];x.list.forEach(c=>{let k=0;while(cols[k]&&mins(cols[k])>mins(c.s))k++;c._k=k;cols[k]=c.e});
+  x.list.forEach(c=>{c._n=x.list.filter(o=>mins(o.s)<mins(c.e)&&mins(c.s)<mins(o.e)).reduce((m,o)=>Math.max(m,o._k+1),c._k+1)});
+  const cur=x.iso==today;
+  h+=`<div class="gc ${cur?"tdy":""} ${x.sp?"nc":""}" style="height:${H}px">`+x.list.map(c=>{
+   const t=top(mins(c.s)),ht=Math.max(24,(mins(c.e)-mins(c.s))/60*HH-3),w=100/c._n,tall=ht>=58,isNow=cur&&!c._x&&mins(c.s)<=nm&&nm<mins(c.e);
+   return `<div class="ev ${ecOf(c.h)} ${c._x?"off":""} ${isNow?"nowc":""}" style="top:${t+1}px;height:${ht}px;left:calc(${c._k*w}% + 2px);width:calc(${w}% - 4px)" title="${esc(c.h)} · ${fmtT(c.s)} – ${fmtT(c.e)} · ${esc(c.r)}"><b>${esc(c.h)}</b>${ht>=40?`<span>${fmtT(c.s).replace(" ","")}–${fmtT(c.e).replace(" ","")}</span>`:""}${tall?`<span>${esc(c.r)}${c.lab!="all"?`<em>Lab ${c.lab}</em>`:""}${c.mv&&!c._x?"<em>Moved</em>":""}${c._x?"<em>Cancelled</em>":""}</span>`:""}</div>`}).join("")+
+   (cur&&nm>=lo*60&&nm<hi*60?`<div class="nl2" style="top:${top(nm)}px"></div>`:"")+'</div>'});
+ g.innerHTML=h;
+}
+document.addEventListener("click",e=>{
+ const v=e.target.closest("[data-vw]");if(v){svw=v.dataset.vw;try{localStorage.setItem("bsit-view",svw)}catch(_){}applyView();drawGrid();return}
+ if(e.target.closest("#gprev")){gwk=addDays(gwk||monOf(todayISO()),-7);drawGrid();swapEl("#wg")}
+ else if(e.target.closest("#gnext")){gwk=addDays(gwk||monOf(todayISO()),7);drawGrid();swapEl("#wg")}
+ else if(e.target.closest("#gtoday")){gwk=monOf(todayISO());drawGrid();swapEl("#wg")}
+});
 document.addEventListener("click",e=>{
  const l=e.target.closest("[data-lab]");if(l){lab=l.dataset.lab;try{localStorage.setItem("bsit-lab",lab)}catch(_){}drawSched();stats();swapEl("#sd");swapEl("#sd-t");swapEl("#sw");swapEl("#scal");pkEl("#labs");updateBadges();return}
  const d=e.target.closest("[data-sd]");if(d){const was=ssel;ssel=d.dataset.sd;drawSched();if(ssel!=was){swapEl("#sd");swapEl("#sd-t")}pkEl("#scal .day.sel")}});
+applyView();
 $("#sprev").onclick=()=>{scm--;if(scm<0){scm=11;scy--}slide("sl-p","#scal");drawSched()};
 $("#snext").onclick=()=>{scm++;if(scm>11){scm=0;scy++}slide("sl-n","#scal");drawSched()};
 setInterval(()=>{stats();if($("#schedule").classList.contains("on"))drawSched()},60000);
