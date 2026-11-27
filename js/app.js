@@ -15,7 +15,7 @@ const KL={ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",
 const ddOf=e=>e.dd||(e.k=="dl"||e.k=="gc"?e.d:null),endOf=e=>{const x=ddOf(e);return x&&x>e.d?x:e.d};
 const EVS=()=>D.ev.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 const eid=e=>e._k||(e.id?"e"+e.id:"e"+e.d+"|"+e.h);
-const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}${rel(e.d)?" · "+rel(e.d):""}${ddOf(e)&&ddOf(e)!=e.d?" · due "+fmt(ddOf(e)):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
+const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${e.dd&&e.dd==e.d&&e.k!="gc"?"Due ":""}${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}${rel(e.d)?" · "+rel(e.d):""}${ddOf(e)&&ddOf(e)!=e.d?" · due "+fmt(ddOf(e)):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
 const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b>${r.s?`<p class="mut" style="font-size:14px">${esc(r.s)}</p>`:""}${(r.tm||r.pa)?`<p class="mut" style="font-size:13px">${[r.tm?"Due "+fmtT(r.tm):"",r.pa?"Posted "+fmtPosted(r.pa):""].filter(Boolean).join(" · ")}</p>`:""}</div></label>`;
 const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
 function nextClass(){
@@ -129,7 +129,7 @@ async function loadRemote(){
    SB.from("class_suspensions").select("*").order("start_date")]);
   for(const x of [a,e,r,s])if(x.error)throw x.error;
   D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
-  D.ev=e.data.map(x=>({id:x.id,d:x.event_date,k:x.kind,h:x.title,tm:x.event_time,dd:x.deadline_date,dt:x.deadline_time}));
+  D.ev=e.data.map(x=>({id:x.id,d:x.event_date,k:x.kind,h:x.title,tm:x.event_time,dd:x.deadline_date}));
   D.rem=r.data.map(x=>({id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
   // cancellations are optional: if the SQL hasn't been run yet, the rest of the site still works
   D.cx=cx.error?[]:cx.data.map(x=>({d:x.cancel_date,h:x.subject,lab:x.lab,note:x.note}));
