@@ -128,11 +128,11 @@ h1.pg+.mut{font-size:18px;max-width:56ch}
 .day:hover{border-color:var(--bd)}
 .day.x{border:0;background:none;cursor:default}
 .day.ev{background:var(--pri);color:#fff;border-color:var(--bd)}
-.day.dl{background:var(--yel);color:var(--yel-ink);border-color:var(--bd)}
+.day.dl,.day.gc{background:var(--yel);color:var(--yel-ink);border-color:var(--bd)}
 .day.qz{background:var(--ok);color:#fff;border-color:var(--bd)}
 .day.ex{background:var(--exm);color:#fff;border-color:var(--bd)}
 .day.pj{background:var(--brg);color:#fff;border-color:var(--bd)}
-.day.ev::after,.day.dl::after,.day.qz::after,.day.ex::after,.day.pj::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;background:currentColor}
+.day.ev::after,.day.dl::after,.day.gc::after,.day.qz::after,.day.ex::after,.day.pj::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;background:currentColor}
 .day.td{outline:2px dashed var(--bd);outline-offset:2px}
 .day.sel{transform:translateY(-3px);box-shadow:0 4px 0 var(--sh);border-color:var(--bd)}
 #mt{font-size:20px}

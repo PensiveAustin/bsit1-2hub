@@ -33,9 +33,11 @@ const TABS={
   fields:[
    {k:"event_date",l:"Date",t:"date",def:today,req:1},
    {k:"event_time",l:"Time (optional)",t:"time"},
-   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["dl","Deadline (yellow)"],["qz","Quiz (green)"],["ex","Exam (red)"],["pj","Project (purple)"]],def:"ev"},
-   {k:"title",l:"Title",t:"text",req:1}],
-  row:r=>`<span class="tag ${({ev:"b",dl:"y",qz:"g",pj:"p"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",dl:"Deadline",qz:"Quiz",ex:"Exam",pj:"Project"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}</p>`},
+   {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["gc","GCR Activity (yellow)"],["qz","Quiz (green)"],["ex","Exam (red)"],["pj","Project (purple)"]],def:"ev"},
+   {k:"title",l:"Title",t:"text",req:1},
+   {k:"deadline_date",l:"Deadline date (optional)",t:"date"},
+   {k:"deadline_time",l:"Deadline time (optional)",t:"time"}],
+  row:r=>`<span class="tag ${({ev:"b",gc:"y",dl:"y",qz:"g",pj:"p"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",pj:"Project"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}${r.deadline_date?" · Deadline "+fmt(r.deadline_date)+(r.deadline_time?" "+fmtT(r.deadline_time):""):""}</p>`},
  cancellations:{label:"Cancelled classes",one:"class cancellation",
   order:q=>q.order("cancel_date",{ascending:false}),
   fields:[
@@ -189,7 +191,7 @@ async function saveItem(){
  for(const f of T.fields){
   let v=$("#f-"+f.k).value.trim();
   if(f.req&&!v){msg.textContent=`"${f.l}" is required.`;$("#f-"+f.k).focus();return}
-  vals[f.k]=f.num?Number(v):(f.t==="time"&&!v?null:v);
+  vals[f.k]=f.num?Number(v):((f.t==="time"||f.t==="date")&&!v?null:v);
  }
  if(cur==="suspensions"){if(!vals.end_date)vals.end_date=vals.start_date;if(vals.end_date<vals.start_date){msg.textContent="The last day can't be before the first day.";$("#f-end_date").focus();return}}
  if(cur==="changes"&&vals.new_end<=vals.new_start){msg.textContent="The end time must be after the start time.";$("#f-new_end").focus();return}

@@ -11,9 +11,11 @@ const TC={Important:"",Class:"b",Event:"g"};
 let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
 const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
-const KL={ev:"Activity",dl:"Deadline",qz:"Quiz",ex:"Exam",pj:"Project"},KT={ev:"b",dl:"y",qz:"g",ex:"",pj:"p"},KP=["ex","qz","pj","dl","ev"];
-const eid=e=>e.id?"e"+e.id:"e"+e.d+"|"+e.h;
-const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}${rel(e.d)?" · "+rel(e.d):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
+const KL={ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",pj:"Project"},KT={ev:"b",gc:"y",dl:"y",qz:"g",ex:"",pj:"p"},KP=["ex","qz","pj","gc","dl","ev"];
+const ddOf=e=>e.dd||(e.k=="dl"||e.k=="gc"?e.d:null),endOf=e=>{const x=ddOf(e);return x&&x>e.d?x:e.d};
+const EVS=()=>D.ev.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const eid=e=>e._k||(e.id?"e"+e.id:"e"+e.d+"|"+e.h);
+const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}${rel(e.d)?" · "+rel(e.d):""}${ddOf(e)&&ddOf(e)!=e.d?" · due "+fmt(ddOf(e)):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
 const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b>${r.s?`<p class="mut" style="font-size:14px">${esc(r.s)}</p>`:""}${(r.tm||r.pa)?`<p class="mut" style="font-size:13px">${[r.tm?"Due "+fmtT(r.tm):"",r.pa?"Posted "+fmtPosted(r.pa):""].filter(Boolean).join(" · ")}</p>`:""}</div></label>`;
 const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
 function nextClass(){
@@ -27,7 +29,7 @@ function nextClass(){
  return null;
 }
 function stats(){
- const t=todayISO(),open=e=>e.d>=t&&!store[eid(e)],dl=D.ev.find(e=>e.k=="dl"&&open(e)),ev=D.ev.find(e=>e.k=="ev"&&open(e)),left=D.ev.filter(open).length;
+ const t=todayISO(),open=e=>endOf(e)>=t&&!store[eid(e)],L=EVS(),dx=L.filter(e=>ddOf(e)&&ddOf(e)>=t&&!store[eid(e)]).sort((a,b)=>ddOf(a)<ddOf(b)?-1:1)[0],dl=dx&&{...dx,d:ddOf(dx)},ev=L.find(e=>e.k=="ev"&&e.d>=t&&!store[eid(e)]),left=L.filter(open).length;
  const sub=e=>e?`${rel(e.d)} · ${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}`:"";
  const tile=(c,l,h,s)=>`<div class="tile ${c}"><span>${l}</span><b>${h}</b><i>${s}</i></div>`;
  const nx=nextClass(),nxT=nx?`<a class="tile v" href="#schedule"><span>${nx.now?"Class now":"Next class"} · Lab ${lab}</span><b>${esc(nx.c.h)}</b><i>${nx.now?"Until "+fmtT(nx.c.e):rel(nx.iso)+" · "+fmtT(nx.c.s)} · ${esc(nx.c.r)}</i></a>`:`<a class="tile v" href="#schedule"><span>Next class · Lab ${lab}</span><b>None soon</b><i>No classes coming up</i></a>`;
@@ -36,7 +38,7 @@ function stats(){
 function render(){
  stats();
  $("#h-ann").innerHTML=D.ann.slice(0,3).map(annHTML).join("")||'<p class="mut">No announcements yet.</p>';
- const up=D.ev.filter(e=>e.d>=todayISO()&&!store[eid(e)]).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">All caught up!</p>';
+ const up=EVS().filter(e=>endOf(e)>=todayISO()&&!store[eid(e)]).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">All caught up!</p>';
  $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All set!</p>';
  $("#r1").innerHTML=D.rem.map(remHTML).join("")||'<p class="mut">Nothing to bring or prepare yet.</p>';
  drawAnn();
@@ -53,10 +55,10 @@ function drawCal(){
  $("#mt").textContent=new Date(cy,cm,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
  const first=new Date(cy,cm,1).getDay(),n=new Date(cy,cm+1,0).getDate(),today=todayISO();
  let h="Sun Mon Tue Wed Thu Fri Sat".split(" ").map(d=>`<div class="w">${d}</div>`).join("")+'<div class="day x"></div>'.repeat(first);
- for(let i=1;i<=n;i++){const iso=`${cy}-${pad(cm+1)}-${pad(i)}`,ks=D.ev.filter(x=>x.d==iso).map(x=>x.k),k=KP.find(x=>ks.includes(x));
+ for(let i=1;i<=n;i++){const iso=`${cy}-${pad(cm+1)}-${pad(i)}`,ks=EVS().filter(x=>x.d==iso).map(x=>x.k),k=KP.find(x=>ks.includes(x));
   h+=`<button class="day ${k||""} ${iso==today?"td":""} ${iso==sel?"sel":""}" data-d="${iso}">${i}</button>`}
  $("#cal").innerHTML=h;
- const list=sel?D.ev.filter(e=>e.d==sel):D.ev.filter(e=>e.d.startsWith(`${cy}-${pad(cm+1)}`));
+ const list=sel?EVS().filter(e=>e.d==sel):EVS().filter(e=>e.d.startsWith(`${cy}-${pad(cm+1)}`));
  $("#dt").textContent=sel?fmt(sel):"This month";
  $("#de").innerHTML=list.length?list.map(evHTML).join(""):'<p class="mut" style="margin-top:12px">Nothing scheduled.</p>';
 }
@@ -127,7 +129,7 @@ async function loadRemote(){
    SB.from("class_suspensions").select("*").order("start_date")]);
   for(const x of [a,e,r,s])if(x.error)throw x.error;
   D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
-  D.ev=e.data.map(x=>({id:x.id,d:x.event_date,k:x.kind,h:x.title,tm:x.event_time}));
+  D.ev=e.data.map(x=>({id:x.id,d:x.event_date,k:x.kind,h:x.title,tm:x.event_time,dd:x.deadline_date,dt:x.deadline_time}));
   D.rem=r.data.map(x=>({id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
   // cancellations are optional: if the SQL hasn't been run yet, the rest of the site still works
   D.cx=cx.error?[]:cx.data.map(x=>({d:x.cancel_date,h:x.subject,lab:x.lab,note:x.note}));

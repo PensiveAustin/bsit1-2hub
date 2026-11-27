@@ -1,8 +1,12 @@
 -- Run once in Supabase > SQL Editor (only if you ALREADY ran setup.sql before).
--- 1) To-do calendar kinds: ev = activity, dl = deadline, qz = quiz, ex = exam, pj = project.
--- 2) To-bring list (the old Reminders table): the admin form no longer sends a "List" value, so give it a default.
--- Existing rows are not touched. Safe to run again (also covers the earlier quiz-only migration).
--- NOTE: if you already added any rows with another kind (like 'br'), change or delete them first or step 1 will fail.
+-- To-do calendar kinds: ev = activity, gc = GCR activity, qz = quiz, ex = exam, pj = project.
+-- The old "Deadline" kind becomes "GCR Activity" (its date is the due date).
+-- Any item can also have an optional deadline date/time.
+-- Also gives the To-bring list (old Reminders table) a default so the admin form can save it.
+-- Safe to run again. Covers all earlier migrations. Existing rows are kept.
+alter table public.events add column if not exists deadline_date date;
+alter table public.events add column if not exists deadline_time time;
 alter table public.events drop constraint if exists events_kind_check;
-alter table public.events add constraint events_kind_check check (kind in ('ev','dl','qz','ex','pj'));
+update public.events set kind = 'gc' where kind = 'dl';
+alter table public.events add constraint events_kind_check check (kind in ('ev','gc','qz','ex','pj'));
 alter table public.reminders alter column grp set default 2;
