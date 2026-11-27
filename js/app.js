@@ -57,7 +57,7 @@ function stats(){
 }
 function render(){
  stats();
- $("#h-ann").innerHTML=D.ann.slice(0,3).map(annHTML).join("")||'<p class="mut">No announcements yet.</p>';
+ $("#h-ann").innerHTML=D.ann.slice(0,3).map(a=>annHTML(a).replace('<div class="it">','<div class="it" data-ann tabindex="0" role="button">')).join("")||'<p class="mut">No announcements yet.</p>';
  const up=EVS().filter(e=>endOf(e)>=todayISO()&&!store[eid(e)]&&!(ddOf(e)&&ddOf(e)==endOf(e)&&endOf(e)==todayISO()&&dtOf(e)&&String(dtOf(e)).slice(0,5)<(pad(new Date().getHours())+":"+pad(new Date().getMinutes())))).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">All caught up!</p>';
  $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All set!</p>';
  $("#r1").innerHTML=D.rem.map(remHTML).join("")||'<p class="mut">Nothing to bring or prepare yet.</p>';
@@ -66,7 +66,7 @@ function render(){
 let filt="All";
 function drawAnn(){
  $("#chips").innerHTML=["All","Important","Class","Event"].map(c=>`<button class="chip" aria-pressed="${c==filt}" data-c="${c}">${c}</button>`).join("");
- $("#ann").innerHTML=D.ann.filter(a=>filt=="All"||a.t==filt).map(a=>`<article class="box">${annHTML(a)}${a.by?`<p style="font-size:14px;font-weight:600;margin-top:6px">Posted by ${esc(a.by)}</p>`:""}</article>`).join("")||'<p class="mut">No announcements yet.</p>';
+ $("#ann").innerHTML=D.ann.filter(a=>filt=="All"||a.t==filt).map(a=>`<article class="box" data-ann tabindex="0" role="button" aria-label="Open announcement: ${esc(a.h)}">${annHTML(a)}${a.by?`<p style="font-size:14px;font-weight:600;margin-top:6px">Posted by ${esc(a.by)}</p>`:""}</article>`).join("")||'<p class="mut">No announcements yet.</p>';
 }
 document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c&&c.dataset.c){filt=c.dataset.c;drawAnn();swapEl("#ann");pkEl("#chips")}});
 document.addEventListener("change",e=>{if(e.target.matches(".cb input")){store[e.target.dataset.id]=e.target.checked;const tid=e.target.dataset.id,ck=e.target.checked;save();render();drawCal();if(ck)document.querySelectorAll(".cb input").forEach(i=>{if(i.dataset.id===tid)i.classList.add("pop")})}});
