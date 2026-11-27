@@ -339,3 +339,11 @@ html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color
 @keyframes clkp{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.clk i{animation:none}}
 @media (max-width:520px){.clk{margin-left:0;width:100%;justify-content:center}}
+
+/* announcement attachments */
+.atts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.att-img{display:block;max-width:min(100%,340px)}
+.att-img img{display:block;max-width:100%;max-height:280px;border-radius:10px;border:2px solid var(--bd);box-shadow:3px 3px 0 var(--sh);background:var(--card)}
+.att-file{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 14px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;box-shadow:3px 3px 0 var(--sh)}
+.att-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att-file small{color:var(--mut);font-weight:600}
+.atl{display:grid;gap:6px;margin-bottom:8px}

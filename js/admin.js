@@ -26,8 +26,9 @@ const TABS={
    {k:"posted_time",l:"Time posted",t:"time",def:nowT},
    {k:"title",l:"Title",t:"text",req:1},
    {k:"body",l:"Details",t:"textarea"},
+   {k:"attachments",l:"Images / files (optional)",t:"files"},
    {k:"posted_by",l:"Posted by",t:"select",req:1,o:[["","Choose who is posting…"],...["Azraell Alimusa","Austin Garcia","Shane Valdez","Norhan Abdullatif","Vergil Gaspar"].map(n=>[n,n])]}],
-  row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}${r.posted_time?" · "+fmtT(r.posted_time):""}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
+  row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}${r.posted_time?" · "+fmtT(r.posted_time):""}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${(r.attachments||[]).length?`<p class="sm-t">Attached: ${(r.attachments||[]).map(a=>esc(a.name)).join(", ")}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
  events:{label:"To-do",one:"to-do item",
   order:q=>q.order("event_date"),
   fields:[
@@ -73,6 +74,26 @@ const TABS={
    {k:"due_time",l:"Time (optional)",t:"time"}],
   row:r=>`<span class="tag p">To-bring / prepare</span><h3>${esc(r.title)}</h3>${r.note?`<p class="mut sm-t">${esc(r.note)}</p>`:""}<p class="mut sm-t">${[r.due_time?"At "+fmtT(r.due_time):"","Posted "+fmtPosted(r.created_at)].filter(Boolean).join(" · ")}</p>`}
 };
+
+// ---- attachments (Supabase Storage bucket "announcements") ----
+const BUCKET="announcements",MAXMB=10,MAXFILES=6;
+const EXT={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",ppt:"application/vnd.ms-powerpoint",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",txt:"text/plain"};
+const extOf=n=>(String(n).split(".").pop()||"").toLowerCase();
+const rmFiles=l=>{l=(l||[]).map(a=>a.path).filter(Boolean);return l.length?SB.storage.from(BUCKET).remove(l).catch(()=>{}):Promise.resolve()};
+// big photos are shrunk to max 1600px JPEG so they load fast and save storage
+async function prep(f){
+ const t=f.type||EXT[extOf(f.name)]||"application/octet-stream";
+ if(/^image\/(png|jpeg|webp)$/.test(t)&&f.size>1.5*1024*1024&&window.createImageBitmap){
+  try{
+   const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+   c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
+   const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+   if(b&&b.size<f.size)return{blob:b,name:f.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg"};
+  }catch(_){}
+ }
+ return{blob:f,name:f.name,type:t};
+}
 
 let cur="announcements",rows=[],editing=null;
 const sel=new Set();
@@ -123,6 +144,9 @@ async function load(){
 function fieldHTML(f,v){
  const id="f-"+f.k,val=v==null?"":(f.t==="time"?String(v).slice(0,5):v);
  let c;
+ if(f.t==="files"){
+  const old=Array.isArray(v)?v:[];
+  return `<div class="fld"><label for="${id}">${f.l}</label>${old.length?`<div class="atl">${old.map(a=>`<label class="pick"><input type="checkbox" data-rmatt="${esc(a.path)}"> Remove <b>${esc(a.name)}</b></label>`).join("")}</div>`:""}<input id="${id}" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"><p class="mut sm-t">Up to ${MAXFILES} files, ${MAXMB} MB each. Images, PDF, Word, Excel, PowerPoint, text.</p></div>`}
  if(f.t==="select")c=`<select id="${id}">${(val&&!f.o.some(x=>x[0]===String(val))?[...f.o,[String(val),String(val)]]:f.o).map(([ov,ol])=>`<option value="${esc(ov)}" ${String(val)===ov?"selected":""}>${esc(ol)}</option>`).join("")}</select>`;
  else if(f.t==="textarea")c=`<textarea id="${id}">${esc(val)}</textarea>`;
  else c=`<input id="${id}" type="${f.t}" value="${esc(val)}" ${f.ph?`placeholder="${esc(f.ph)}"`:""}>`;
@@ -162,10 +186,12 @@ pane.addEventListener("click",async e=>{
   const ids=rows.filter(r=>sel.has(String(r.id))).map(r=>r.id);if(!ids.length)return;
   if(!confirm(`Delete ${ids.length} selected item${ids.length>1?"s":""}? This can't be undone.`))return;
   e.target.disabled=true;
+  const atts=cur==="announcements"?rows.filter(r=>sel.has(String(r.id))).flatMap(r=>r.attachments||[]):[];
   const {data,error}=await SB.from(tbl(cur)).delete().in("id",ids).select();
   if(error){e.target.disabled=false;return toast("Error: "+error.message)}
   if(!data.length){e.target.disabled=false;return toast("Nothing was deleted. Is this account set up as an admin?")}
   if(editing&&ids.includes(editing.id))editing=null;
+  if(atts.length)rmFiles(atts);
   toast(`Deleted ${data.length}`);load();return}
  if(dl){
   const r=rows.find(x=>String(x.id)===dl.dataset.del);if(!r)return;
@@ -174,6 +200,7 @@ pane.addEventListener("click",async e=>{
   if(error)return toast("Error: "+error.message);
   if(!data.length)return toast("Nothing was deleted. Is this account set up as an admin?");
   if(editing&&editing.id===r.id)editing=null;
+  if(cur==="announcements")rmFiles(r.attachments);
   toast("Deleted");load();
  }
 });
@@ -189,6 +216,7 @@ async function saveItem(){
  const T=TABS[cur],msg=$("#fmsg"),btn=$("#sb");msg.textContent="";
  const vals={};
  for(const f of T.fields){
+  if(f.t==="files")continue;
   let v=$("#f-"+f.k).value.trim();
   if(f.req&&!v){msg.textContent=`"${f.l}" is required.`;$("#f-"+f.k).focus();return}
   vals[f.k]=f.num?Number(v):((f.t==="time"||f.t==="date")&&!v?null:v);
@@ -196,12 +224,36 @@ async function saveItem(){
  if(cur==="events"&&!vals.event_date&&vals.deadline_date)vals.event_date=vals.deadline_date
  if(cur==="suspensions"){if(!vals.end_date)vals.end_date=vals.start_date;if(vals.end_date<vals.start_date){msg.textContent="The last day can't be before the first day.";$("#f-end_date").focus();return}}
  if(cur==="changes"&&vals.new_end<=vals.new_start){msg.textContent="The end time must be after the start time.";$("#f-new_end").focus();return}
+ let uploaded=[],removed=[];
+ if(cur==="announcements"){
+  const old=(editing&&editing.attachments)||[],gone=new Set([...pane.querySelectorAll("[data-rmatt]:checked")].map(x=>x.dataset.rmatt));
+  const keep=old.filter(a=>!gone.has(a.path));removed=old.filter(a=>gone.has(a.path));
+  const files=[...$("#f-attachments").files];
+  if(keep.length+files.length>MAXFILES){msg.textContent=`Too many files. The most is ${MAXFILES} per announcement.`;return}
+  const bad=files.find(f=>!EXT[extOf(f.name)]);
+  if(bad){msg.textContent=`"${bad.name}" is not an allowed file type.`;return}
+  btn.disabled=true;btn.textContent=files.length?"Uploading…":btn.textContent;
+  try{
+   for(const f of files){
+    const p=await prep(f);
+    if(p.blob.size>MAXMB*1024*1024)throw new Error(`"${f.name}" is bigger than ${MAXMB} MB.`);
+    const path=`${crypto.randomUUID()}/${p.name.normalize("NFKD").replace(/[^\w.\-]+/g,"_").slice(-80)}`;
+    const {error}=await SB.storage.from(BUCKET).upload(path,p.blob,{contentType:p.type,cacheControl:"31536000"});
+    if(error)throw error;
+    uploaded.push({name:p.name,path,type:p.type,size:p.blob.size});
+   }
+  }catch(err){
+   await rmFiles(uploaded);btn.disabled=false;btn.textContent=editing?"Save changes":"Add";
+   msg.textContent="Upload failed: "+(err.message||err)+" (Did you run migration-add-attachments.sql?)";return}
+  vals.attachments=[...keep,...uploaded];
+ }
  btn.disabled=true;
  const q=editing?SB.from(tbl(cur)).update(vals).eq("id",editing.id):SB.from(tbl(cur)).insert(vals);
  const {data,error}=await q.select();
- btn.disabled=false;
- if(error){msg.textContent=error.message;return}
- if(!data.length){msg.textContent="Nothing was saved. Is this account set up as an admin?";return}
+ btn.disabled=false;btn.textContent=editing?"Save changes":"Add";
+ if(error){rmFiles(uploaded);msg.textContent=error.message;return}
+ if(!data.length){rmFiles(uploaded);msg.textContent="Nothing was saved. Is this account set up as an admin?";return}
+ if(removed.length)rmFiles(removed);
  toast(editing?"Saved":"Added");editing=null;load();
 }
 

@@ -10,7 +10,9 @@ const fmt=iso=>new Date(iso+"T00:00").toLocaleDateString("en-PH",{month:"short",
 const TC={Important:"",Class:"b",Event:"g"};
 let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
-const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
+const fmtSz=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round((n||0)/1024))+" KB";
+const attHTML=l=>!l||!l.length?"":`<div class="atts">${l.filter(f=>/^https:\/\//.test(f.url)).map(f=>/^image\//.test(f.type)?`<a class="att-img" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Open image ${esc(f.name)}"><img src="${esc(f.url)}" alt="${esc(f.name)}" loading="lazy"></a>`:`<a class="att-file" href="${esc(f.url)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>${esc(f.name)}</span><small>${fmtSz(f.size)}</small></a>`).join("")}</div>`;
+const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p>${attHTML(a.at)}</div>`;
 const KL={ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",pj:"Project"},KT={ev:"b",gc:"y",dl:"y",qz:"g",ex:"",pj:"p"},KP=["ex","qz","pj","gc","dl","ev"];
 const ddOf=e=>e.dd||(e.k=="dl"?e.d:null),endOf=e=>{if(!e.d)return"9999-12-31";const x=ddOf(e);return x&&x>e.d?x:e.d};
 const dtOf=e=>e.dt||(e.k=="dl"?e.tm:null),tmOf=e=>e.dd&&e.dd==e.d&&e.dt?e.dt:e.tm;
@@ -220,7 +222,7 @@ async function loadRemote(){
    SB.from("class_changes").select("*").order("change_date"),
    SB.from("class_suspensions").select("*").order("start_date")]);
   for(const x of [a,e,r,s])if(x.error)throw x.error;
-  D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
+  D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time,at:(Array.isArray(x.attachments)?x.attachments:[]).filter(f=>f&&f.path).map(f=>({name:f.name,type:f.type,size:f.size,url:SB.storage.from("announcements").getPublicUrl(f.path).data.publicUrl}))}));
   D.ev=e.data.map(x=>({id:x.id,d:x.event_date||"",k:x.kind,h:x.title,tm:x.event_time,dd:x.deadline_date,dt:x.deadline_time}));
   D.rem=r.data.map(x=>({id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
   // cancellations are optional: if the SQL hasn't been run yet, the rest of the site still works
