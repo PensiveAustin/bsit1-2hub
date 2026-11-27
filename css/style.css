@@ -347,3 +347,9 @@ html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color
 .att-file{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 14px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;box-shadow:3px 3px 0 var(--sh)}
 .att-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att-file small{color:var(--mut);font-weight:600}
 .atl{display:grid;gap:6px;margin-bottom:8px}
+
+/* nicer file picker */
+.fld input[type=file]{padding:8px 10px;color:var(--mut);font-size:14px;font-weight:600;cursor:pointer;height:auto;min-height:52px}
+.fld input[type=file]::file-selector-button{margin-right:12px;min-height:36px;padding:0 16px;border:2px solid var(--bd);border-radius:8px;background:var(--pri);color:var(--pri-ink);font:700 14px Inter,system-ui,sans-serif;box-shadow:2px 2px 0 var(--sh);cursor:pointer;transition:transform .12s}
+.fld input[type=file]::file-selector-button:hover{transform:translate(-1px,-1px)}
+.fld input[type=file]::file-selector-button:active{transform:translate(1px,1px);box-shadow:none}
