@@ -29,12 +29,29 @@ function nextClass(){
  }
  return null;
 }
+// ---- small motion helpers ----
+const REDUCE=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const swapEl=sel=>{document.querySelectorAll(sel).forEach(el=>{el.classList.remove("swap");void el.offsetWidth;el.classList.add("swap");clearTimeout(el._sw);el._sw=setTimeout(()=>el.classList.remove("swap"),600)})};
+const pkEl=sel=>{document.querySelectorAll(sel).forEach(el=>{el.classList.remove("pk");void el.offsetWidth;el.classList.add("pk");clearTimeout(el._pk);el._pk=setTimeout(()=>el.classList.remove("pk"),600)})};
+// ---- rolling number (odometer) for the "To-do left" tile: same size as before, digits just scroll into place ----
+let rollShown=null,rollTk=0;
+const rollHTML=n=>String(n).split("").map(()=>`<span class="rd" aria-hidden="true"><span class="rc">${"0123456789".split("").map(d=>`<span>${d}</span>`).join("")}</span></span>`).join("");
+function rollStart(){
+ const b=$("#stats .roll");if(!b)return;
+ const to=b.dataset.v,cols=[...b.querySelectorAll(".rc")],tk=++rollTk;
+ const put=(v,anim)=>cols.forEach((c,i)=>{c.style.transition=anim?`transform ${(.85+i*.14).toFixed(2)}s cubic-bezier(.2,.8,.2,1)`:"none";c.style.transform=`translateY(${-(+v[i]||0)*10}%)`});
+ if(REDUCE){put(to,false);rollShown=to;return}
+ const from=rollShown==null?"0".repeat(to.length):String(rollShown).padStart(to.length,"0").slice(-to.length);
+ put(from,false);
+ Promise.resolve(window.introDone).then(()=>{if(tk!==rollTk)return;void b.offsetWidth;if(from!==to)put(to,true);rollShown=to});
+}
 function stats(){
- const t=todayISO(),nw=new Date(),hm=pad(nw.getHours())+":"+pad(nw.getMinutes()),gone=e=>{const x=ddOf(e),tm=dtOf(e);return !!(x&&x==endOf(e)&&x==t&&tm&&String(tm).slice(0,5)<hm)},open=e=>endOf(e)>=t&&!gone(e)&&!store[eid(e)],L=EVS(),dx=L.filter(e=>ddOf(e)&&ddOf(e)>=t&&!gone(e)&&!store[eid(e)]).sort((a,b)=>ddOf(a)<ddOf(b)?-1:1)[0],dl=dx&&{...dx,d:ddOf(dx),tm:dtOf(dx),_go:dx.d},ev=L.find(e=>e.k=="ev"&&e.d>=t&&!store[eid(e)]),left=L.filter(open).length;
+ const t=todayISO(),nw=new Date(),hm=pad(nw.getHours())+":"+pad(nw.getMinutes()),gone=e=>{const x=ddOf(e),tm=dtOf(e);return !!(x&&x==endOf(e)&&x==t&&tm&&String(tm).slice(0,5)<hm)},open=e=>endOf(e)>=t&&!gone(e)&&!store[eid(e)],L=EVS(),dx=L.filter(e=>ddOf(e)&&ddOf(e)>=t&&!gone(e)&&!store[eid(e)]).sort((a,b)=>ddOf(a)<ddOf(b)?-1:1)[0],dl=dx&&{...dx,d:ddOf(dx),tm:dtOf(dx),_go:dx.d},ev=L.find(e=>["ev","qz","ex","pj"].includes(e.k)&&e.d>=t&&!store[eid(e)]),left=L.filter(open).length;
  const sub=e=>e?`${rel(e.d)} · ${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}`:"";
  const tile=(c,l,h,s,go)=>`<a class="tile ${c}" href="#todo"${go?` data-goto="${go}"`:""}><span>${l}</span><b>${h}</b><i>${s}</i></a>`;
  const nx=nextClass(),nxT=nx?`<a class="tile v" href="#schedule"><span>${nx.now?"Class now":"Next class"} · Lab ${lab}</span><b>${esc(nx.c.h)}</b><i>${nx.now?"Until "+fmtT(nx.c.e):rel(nx.iso)+" · "+fmtT(nx.c.s)} · ${esc(nx.c.r)}</i></a>`:`<a class="tile v" href="#schedule"><span>Next class · Lab ${lab}</span><b>None soon</b><i>No classes coming up</i></a>`;
- $("#stats").innerHTML=nxT+tile("y","Next deadline",dl?esc(dl.h):"None yet",dl?sub(dl):"You're clear",dl&&dl._go)+tile("b","Next activity",ev?esc(ev.h):"None yet",ev?sub(ev):"Nothing planned",ev&&ev.d)+`<a class="tile g" href="#todo"><span>To-do left</span><b>${left}</b><i>${left?"Tick them off as you go":"All caught up!"}</i></a>`;
+ $("#stats").innerHTML=nxT+tile("y","Next deadline",dl?esc(dl.h):"None yet",dl?sub(dl):"You're clear",dl&&dl._go)+tile("b","Coming up",ev?esc(ev.h):"None yet",ev?(KL[ev.k]||"Activity")+" · "+sub(ev):"Nothing planned",ev&&ev.d)+`<a class="tile g" href="#todo"><span>To-do left</span><b class="roll" data-v="${left}" aria-label="${left}">${rollHTML(left)}</b><i>${left?"Tick them off as you go":"All caught up!"}</i></a>`;
+ rollStart();
 }
 function render(){
  stats();
@@ -49,7 +66,7 @@ function drawAnn(){
  $("#chips").innerHTML=["All","Important","Class","Event"].map(c=>`<button class="chip" aria-pressed="${c==filt}" data-c="${c}">${c}</button>`).join("");
  $("#ann").innerHTML=D.ann.filter(a=>filt=="All"||a.t==filt).map(a=>`<article class="box">${annHTML(a)}${a.by?`<p style="font-size:14px;font-weight:600;margin-top:6px">Posted by ${esc(a.by)}</p>`:""}</article>`).join("")||'<p class="mut">No announcements yet.</p>';
 }
-document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){filt=c.dataset.c;drawAnn()}});
+document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c&&c.dataset.c){filt=c.dataset.c;drawAnn();swapEl("#ann");pkEl("#chips")}});
 document.addEventListener("change",e=>{if(e.target.matches(".cb input")){store[e.target.dataset.id]=e.target.checked;const tid=e.target.dataset.id,ck=e.target.checked;save();render();drawCal();if(ck)document.querySelectorAll(".cb input").forEach(i=>{if(i.dataset.id===tid)i.classList.add("pop")})}});
 let cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=null;
 function drawCal(){
@@ -64,9 +81,9 @@ function drawCal(){
  const und=sel?[]:EVS().filter(e=>!e.d);
  $("#de").innerHTML=(list.length?list.map(evHTML).join(""):(und.length?"":'<p class="mut" style="margin-top:12px">Nothing scheduled.</p>'))+(und.length?'<h3 style="margin:18px 0 4px">No date</h3>'+und.map(evHTML).join(""):"");
 }
-$("#cal").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(b){sel=sel==b.dataset.d?null:b.dataset.d;const de=$("#de");de.classList.add("swap");clearTimeout(window._sw);window._sw=setTimeout(()=>de.classList.remove("swap"),420);drawCal()}});
+$("#cal").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(b){sel=sel==b.dataset.d?null:b.dataset.d;drawCal();swapEl("#de");swapEl("#dt");pkEl("#cal .day.sel")}});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g){const i=g.dataset.goto;cy=+i.slice(0,4);cm=+i.slice(5,7)-1;sel=i;drawCal()}});
-const slide=c=>{const el=$("#cal");el.classList.remove("sl-p","sl-n");void el.offsetWidth;el.classList.add(c)};
+const slide=(c,id="#cal")=>{const el=$(id);el.classList.remove("sl-p","sl-n");void el.offsetWidth;el.classList.add(c)};
 $("#prev").onclick=()=>{cm--;if(cm<0){cm=11;cy--}sel=null;slide("sl-p");drawCal()};
 $("#next").onclick=()=>{cm++;if(cm>11){cm=0;cy++}sel=null;slide("sl-n");drawCal()};
 
@@ -106,12 +123,12 @@ function drawSched(){
  $("#sw").innerHTML=DAYS.map(d=>{const l=all.filter(c=>c.day==d);return `<div class="wk ${d==td?"tdy":""}"><b>${DAYN[d].slice(0,3)}</b><div>${l.length?l.map(c=>`<p><span class="mut">${fmtT(c.s)}</span> ${esc(c.h)}${c.lab!="all"?` <span class="tag g">Lab ${c.lab}</span>`:""}</p>`).join(""):'<p class="mut">No classes</p>'}</div></div>`}).join("");
 }
 document.addEventListener("click",e=>{
- const l=e.target.closest("[data-lab]");if(l){lab=l.dataset.lab;try{localStorage.setItem("bsit-lab",lab)}catch(_){}drawSched();stats();return}
- const d=e.target.closest("[data-sd]");if(d){ssel=d.dataset.sd;drawSched()}});
-$("#sprev").onclick=()=>{scm--;if(scm<0){scm=11;scy--}drawSched()};
-$("#snext").onclick=()=>{scm++;if(scm>11){scm=0;scy++}drawSched()};
+ const l=e.target.closest("[data-lab]");if(l){lab=l.dataset.lab;try{localStorage.setItem("bsit-lab",lab)}catch(_){}drawSched();stats();swapEl("#sd");swapEl("#sd-t");swapEl("#sw");swapEl("#scal");pkEl("#labs");return}
+ const d=e.target.closest("[data-sd]");if(d){const was=ssel;ssel=d.dataset.sd;drawSched();if(ssel!=was){swapEl("#sd");swapEl("#sd-t")}pkEl("#scal .day.sel")}});
+$("#sprev").onclick=()=>{scm--;if(scm<0){scm=11;scy--}slide("sl-p","#scal");drawSched()};
+$("#snext").onclick=()=>{scm++;if(scm>11){scm=0;scy++}slide("sl-n","#scal");drawSched()};
 setInterval(()=>{stats();if($("#schedule").classList.contains("on"))drawSched()},60000);
-function route(){let id=(location.hash||"#home").slice(1);if(id=="calendar")id="todo";if(id=="reminders")id="tobring";const ok=["home","announcements","schedule","todo","tobring"].includes(id)?id:"home";
+function route(){if(typeof rollShown!=="undefined"&&(location.hash||"#home")==="#home"){rollShown=null;stats()}let id=(location.hash||"#home").slice(1);if(id=="calendar")id="todo";if(id=="reminders")id="tobring";const ok=["home","announcements","schedule","todo","tobring"].includes(id)?id:"home";
  document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("on",v.id==ok);v.classList.remove("enter")});
  const av=$("#"+ok);av.classList.add("enter");clearTimeout(window._en);window._en=setTimeout(()=>av.classList.remove("enter"),900);
  document.querySelectorAll(".nl").forEach(a=>{if(a.getAttribute("href")=="#"+ok)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});

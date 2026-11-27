@@ -258,7 +258,41 @@ html.intro.landed .top .brand{visibility:visible;animation:none}
 #cal.sl-p{animation:calprev .3s var(--ease)}
 @keyframes calnext{from{opacity:0;transform:translateX(18px)}}
 @keyframes calprev{from{opacity:0;transform:translateX(-18px)}}
-#de.swap>*{animation:rise .32s var(--ease) both}
-#de.swap>*:nth-child(2){animation-delay:.04s}#de.swap>*:nth-child(3){animation-delay:.08s}#de.swap>*:nth-child(n+4){animation-delay:.12s}
 @media (prefers-reduced-motion:reduce){.view.on,.view.enter .tile,.view.enter .grid>.box,.view.enter .it,.view.enter .cb,.cb input.pop:checked,.tabs .nl[aria-current="page"] .ic,#cal.sl-n,#cal.sl-p,#de.swap>*{animation:none!important}.nl:active,.day:active{transform:none}}
 
+/* ============ Motion upgrades 2 ============ */
+/* rolling number on the "To-do left" tile. Same 46px / line-height 1 box as before, so the tile does not change size */
+.roll{display:flex;height:1em;line-height:1;overflow:hidden;font-variant-numeric:tabular-nums}
+.rd{display:block;height:1em;overflow:hidden}
+.rc{display:block;will-change:transform}
+.rc>span{display:block;height:1em;line-height:1}
+.tile .roll span{font:inherit;text-transform:none;letter-spacing:inherit;opacity:1}
+/* schedule calendar: month slides like the to-do calendar */
+#scal.sl-n{animation:calnext .3s var(--ease)}
+#scal.sl-p{animation:calprev .3s var(--ease)}
+/* any list that gets swapped (day details, whole week, announcement filter, to-do day) rises in, one after another */
+.swap>*{animation:rise .34s var(--ease) both}
+.swap>*:nth-child(2){animation-delay:.04s}.swap>*:nth-child(3){animation-delay:.08s}.swap>*:nth-child(4){animation-delay:.12s}.swap>*:nth-child(n+5){animation-delay:.16s}
+#sd-t.swap,#dt.swap{animation:rise .3s var(--ease) both}
+/* lab switch: the counts on the calendar tick in */
+#scal.swap .day .cn{animation:rise .34s var(--ease) both}
+/* picking a day: the cell pops up, filter/lab chip pops in */
+.day.sel.pk{animation:selpop .3s var(--ease)}
+@keyframes selpop{from{transform:scale(.88)}}
+#chips.pk .chip[aria-pressed=true],#labs.pk .chip[aria-pressed=true]{animation:chipin .3s var(--ease)}
+@keyframes chipin{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.chip:active{transform:scale(.95)}
+.day{transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .15s,background .15s}
+/* schedule page: notices and week rows rise in when you open the page */
+.view.enter .notice,.view.enter .wk{animation:rise .4s var(--ease) both}
+.view.enter .wk:nth-child(2){animation-delay:.05s}.view.enter .wk:nth-child(3){animation-delay:.1s}.view.enter .wk:nth-child(4){animation-delay:.15s}.view.enter .wk:nth-child(n+5){animation-delay:.2s}
+/* announcement cards lift a little on hover */
+article.box{transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+article.box:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}
+/* smoother page switch + toast */
+.view.on{animation-duration:.3s}
+#toast{animation:toastin .28s var(--ease)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}}
+/* light/dark switch fades instead of snapping (class is only on for ~0.4s after pressing the toggle) */
+html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,fill .35s ease!important}
+@media (prefers-reduced-motion:reduce){.swap>*,#sd-t.swap,#dt.swap,#scal.swap .day .cn,.day.sel.pk,#chips.pk .chip,#labs.pk .chip,#scal.sl-n,#scal.sl-p,.view.enter .notice,.view.enter .wk,#toast{animation:none!important}article.box:hover{transform:none}}

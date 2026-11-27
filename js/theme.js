@@ -12,7 +12,7 @@ function paint(){var d=cur()==='dark',l=d?'Switch to light mode':'Switch to dark
 function mount(){var c=document.querySelector('.top-in,.barin');if(!c||c.querySelector('.tg'))return;
  var b=document.createElement('button');b.type='button';b.className='tg';c.appendChild(b);paint()}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tg');if(!b)return;
- var n=cur()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem(KEY,n)}catch(_){}paint()});
+ var n=cur()==='dark'?'light':'dark';root.classList.add('tt');clearTimeout(window._tt);window._tt=setTimeout(function(){root.classList.remove('tt')},450);root.setAttribute('data-theme',n);try{localStorage.setItem(KEY,n)}catch(_){}paint()});
 if(mq.addEventListener)mq.addEventListener('change',function(){if(!stored())paint()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
