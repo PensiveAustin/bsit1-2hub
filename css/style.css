@@ -353,3 +353,13 @@ html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color
 .fld input[type=file]::file-selector-button{margin-right:12px;min-height:36px;padding:0 16px;border:2px solid var(--bd);border-radius:8px;background:var(--pri);color:var(--pri-ink);font:700 14px Inter,system-ui,sans-serif;box-shadow:2px 2px 0 var(--sh);cursor:pointer;transition:transform .12s}
 .fld input[type=file]::file-selector-button:hover{transform:translate(-1px,-1px)}
 .fld input[type=file]::file-selector-button:active{transform:translate(1px,1px);box-shadow:none}
+
+/* ---- image zoom (click a picture in an announcement) ---- */
+button.att-img{padding:0;margin:0;border:0;background:none;font:inherit;cursor:zoom-in;text-align:left}
+button.att-img:focus-visible{outline:3px solid var(--bd);outline-offset:3px;border-radius:12px}
+.lb{position:fixed;inset:0;z-index:9000;background:rgba(5,8,18,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .32s ease,backdrop-filter .32s ease,-webkit-backdrop-filter .32s ease;cursor:zoom-out;touch-action:none;overscroll-behavior:contain}
+.lb.on{background:rgba(5,8,18,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lb img{position:fixed;margin:0;max-width:none;max-height:none;transform-origin:0 0;border-radius:10px;border:2px solid var(--bd);box-shadow:0 18px 60px rgba(0,0,0,.55);background:var(--card);transition:transform .34s cubic-bezier(.22,.8,.24,1);will-change:transform}
+.lb-x{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font:700 22px/1 Inter,system-ui,sans-serif;cursor:pointer;opacity:0;transition:opacity .25s ease .1s}
+.lb.on .lb-x{opacity:1}
+@media (prefers-reduced-motion:reduce){.lb,.lb img,.lb-x{transition:none!important}}
