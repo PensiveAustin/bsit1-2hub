@@ -12,11 +12,11 @@ let store={};try{store=JSON.parse(localStorage.getItem("bsit-rem")||"{}")}catch(
 const save=()=>{try{localStorage.setItem("bsit-rem",JSON.stringify(store))}catch(e){}};
 const annHTML=a=>`<div class="it"><span class="tag ${TC[a.t]||""}">${esc(a.t)}</span> <span class="mut" style="font-size:14px">${fmt(a.d)}${a.tm?" · "+fmtT(a.tm):""}</span><h3>${esc(a.h)}</h3><p class="mut">${esc(a.b)}</p></div>`;
 const KL={ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",pj:"Project"},KT={ev:"b",gc:"y",dl:"y",qz:"g",ex:"",pj:"p"},KP=["ex","qz","pj","gc","dl","ev"];
-const ddOf=e=>e.dd||(e.k=="dl"||e.k=="gc"?e.d:null),endOf=e=>{const x=ddOf(e);return x&&x>e.d?x:e.d};
-const dtOf=e=>e.dt||(e.k=="gc"||e.k=="dl"?e.tm:null),tmOf=e=>e.dd&&e.dd==e.d&&e.k!="gc"&&e.dt?e.dt:e.tm;
-const EVS=()=>D.ev.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const ddOf=e=>e.dd||(e.k=="dl"?e.d:null),endOf=e=>{if(!e.d)return"9999-12-31";const x=ddOf(e);return x&&x>e.d?x:e.d};
+const dtOf=e=>e.dt||(e.k=="dl"?e.tm:null),tmOf=e=>e.dd&&e.dd==e.d&&e.dt?e.dt:e.tm;
+const EVS=()=>D.ev.slice().sort((a,b)=>{const x=a.d||"9999-12-31",y=b.d||"9999-12-31";return x<y?-1:x>y?1:0});
 const eid=e=>e._k||(e.id?"e"+e.id:"e"+e.d+"|"+e.h);
-const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${e.dd&&e.dd==e.d&&e.k!="gc"?"Due ":""}${fmt(e.d)}${tmOf(e)?" · "+fmtT(tmOf(e)):""}${rel(e.d)?" · "+rel(e.d):""}${ddOf(e)&&ddOf(e)!=e.d?" · due "+fmt(ddOf(e))+(e.dt?" "+fmtT(e.dt):""):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
+const evHTML=e=>`<label class="cb"><input type="checkbox" data-id="${esc(eid(e))}" ${store[eid(e)]?"checked":""}><div><span class="tag ${KT[e.k]||""}">${KL[e.k]||"Activity"}</span> <span class="mut" style="font-size:14px">${e.d?(e.dd&&e.dd==e.d?"Due ":"")+fmt(e.d)+(tmOf(e)?" · "+fmtT(tmOf(e)):"")+(rel(e.d)?" · "+rel(e.d):""):"No date"}${ddOf(e)&&ddOf(e)!=e.d?" · due "+fmt(ddOf(e))+(e.dt?" "+fmtT(e.dt):""):""}</span><b style="display:block;margin-top:4px">${esc(e.h)}</b></div></label>`;
 const remHTML=r=>`<label class="cb"><input type="checkbox" data-id="${esc(r.id)}" ${store[r.id]?"checked":""}><div><b>${esc(r.h)}</b>${r.s?`<p class="mut" style="font-size:14px">${esc(r.s)}</p>`:""}${(r.tm||r.pa)?`<p class="mut" style="font-size:13px">${[r.tm?"Due "+fmtT(r.tm):"",r.pa?"Posted "+fmtPosted(r.pa):""].filter(Boolean).join(" · ")}</p>`:""}</div></label>`;
 const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
 function nextClass(){
@@ -61,7 +61,8 @@ function drawCal(){
  $("#cal").innerHTML=h;
  const list=sel?EVS().filter(e=>e.d==sel):EVS().filter(e=>e.d.startsWith(`${cy}-${pad(cm+1)}`));
  $("#dt").textContent=sel?fmt(sel):"This month";
- $("#de").innerHTML=list.length?list.map(evHTML).join(""):'<p class="mut" style="margin-top:12px">Nothing scheduled.</p>';
+ const und=sel?[]:EVS().filter(e=>!e.d);
+ $("#de").innerHTML=(list.length?list.map(evHTML).join(""):(und.length?"":'<p class="mut" style="margin-top:12px">Nothing scheduled.</p>'))+(und.length?'<h3 style="margin:18px 0 4px">No date</h3>'+und.map(evHTML).join(""):"");
 }
 $("#cal").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(b){sel=sel==b.dataset.d?null:b.dataset.d;drawCal()}});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g){const i=g.dataset.goto;cy=+i.slice(0,4);cm=+i.slice(5,7)-1;sel=i;drawCal()}});
@@ -131,7 +132,7 @@ async function loadRemote(){
    SB.from("class_suspensions").select("*").order("start_date")]);
   for(const x of [a,e,r,s])if(x.error)throw x.error;
   D.ann=a.data.map(x=>({t:x.type,d:x.posted_on,h:x.title,b:x.body,by:x.posted_by,tm:x.posted_time}));
-  D.ev=e.data.map(x=>({id:x.id,d:x.event_date,k:x.kind,h:x.title,tm:x.event_time,dd:x.deadline_date,dt:x.deadline_time}));
+  D.ev=e.data.map(x=>({id:x.id,d:x.event_date||"",k:x.kind,h:x.title,tm:x.event_time,dd:x.deadline_date,dt:x.deadline_time}));
   D.rem=r.data.map(x=>({id:String(x.id),h:x.title,s:x.note,tm:x.due_time,pa:x.created_at}));
   // cancellations are optional: if the SQL hasn't been run yet, the rest of the site still works
   D.cx=cx.error?[]:cx.data.map(x=>({d:x.cancel_date,h:x.subject,lab:x.lab,note:x.note}));

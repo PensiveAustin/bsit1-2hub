@@ -21,7 +21,7 @@ create table if not exists public.announcements (
 
 create table if not exists public.events (
   id         bigint generated always as identity primary key,
-  event_date date   not null,
+  event_date date,                                         -- optional (no date = stays on the list until ticked)
   event_time time,                                         -- optional start time
   kind       text   not null check (kind in ('ev','gc','qz','ex','pj')),  -- ev = activity, gc = GCR activity, qz = quiz, ex = exam, pj = project (any kind can also have an optional deadline)
   title      text   not null,
