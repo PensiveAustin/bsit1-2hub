@@ -29,12 +29,27 @@ function nextClass(){
  }
  return null;
 }
+// rolling-number ("odometer") count: each digit is a strip of 0-9 that slides up/down until the number shows
+let shown=null;Promise.resolve(window.introDone).then(()=>{window._introOK=1});
+function odo(el,v,from){
+ const s=String(v),f=from==null?null:String(from).padStart(s.length,"0").slice(-s.length),strip="0123456789".repeat(3).replace(/\d/g,"<i>$&</i>");
+ let any=0;
+ el.setAttribute("role","img");el.setAttribute("aria-label",s);
+ el.innerHTML=[...s].map((c,i)=>{const d=+c,od=f==null?0:+f[i];let a,b;
+  if(f==null){a=0;b=20+d}else if(from===v){a=b=10+d}else if(v>from){a=od;b=od+(d-od+10)%10}else{a=od+10;b=a-(od-d+10)%10}
+  if(a!=b)any=1;
+  return `<span class="odc" aria-hidden="true"><span class="ods" style="--i:${s.length-1-i};transform:translateY(${-a}em)" data-b="${b}">${strip}</span></span>`}).join("");
+ void el.offsetWidth;
+ const go=()=>el.querySelectorAll(".ods").forEach(x=>{x.style.transform=`translateY(${-x.dataset.b}em)`});
+ if(any)Promise.resolve(window.introDone).then(go);else go();
+}
 function stats(){
  const t=todayISO(),nw=new Date(),hm=pad(nw.getHours())+":"+pad(nw.getMinutes()),gone=e=>{const x=ddOf(e),tm=dtOf(e);return !!(x&&x==endOf(e)&&x==t&&tm&&String(tm).slice(0,5)<hm)},open=e=>endOf(e)>=t&&!gone(e)&&!store[eid(e)],L=EVS(),dx=L.filter(e=>ddOf(e)&&ddOf(e)>=t&&!gone(e)&&!store[eid(e)]).sort((a,b)=>ddOf(a)<ddOf(b)?-1:1)[0],dl=dx&&{...dx,d:ddOf(dx),tm:dtOf(dx),_go:dx.d},ev=L.find(e=>e.k=="ev"&&e.d>=t&&!store[eid(e)]),left=L.filter(open).length;
  const sub=e=>e?`${rel(e.d)} · ${fmt(e.d)}${e.tm?" · "+fmtT(e.tm):""}`:"";
  const tile=(c,l,h,s,go)=>`<a class="tile ${c}" href="#todo"${go?` data-goto="${go}"`:""}><span>${l}</span><b>${h}</b><i>${s}</i></a>`;
  const nx=nextClass(),nxT=nx?`<a class="tile v" href="#schedule"><span>${nx.now?"Class now":"Next class"} · Lab ${lab}</span><b>${esc(nx.c.h)}</b><i>${nx.now?"Until "+fmtT(nx.c.e):rel(nx.iso)+" · "+fmtT(nx.c.s)} · ${esc(nx.c.r)}</i></a>`:`<a class="tile v" href="#schedule"><span>Next class · Lab ${lab}</span><b>None soon</b><i>No classes coming up</i></a>`;
- $("#stats").innerHTML=nxT+tile("y","Next deadline",dl?esc(dl.h):"None yet",dl?sub(dl):"You're clear",dl&&dl._go)+tile("b","Next activity",ev?esc(ev.h):"None yet",ev?sub(ev):"Nothing planned",ev&&ev.d)+`<a class="tile g" href="#todo"><span>To-do left</span><b>${left}</b><i>${left?"Tick them off as you go":"All caught up!"}</i></a>`;
+ $("#stats").innerHTML=nxT+tile("y","Next deadline",dl?esc(dl.h):"None yet",dl?sub(dl):"You're clear",dl&&dl._go)+tile("b","Next activity",ev?esc(ev.h):"None yet",ev?sub(ev):"Nothing planned",ev&&ev.d)+`<a class="tile g" href="#todo"><span>To-do left</span><b class="odo"></b><i>${left?"Tick them off as you go":"All caught up!"}</i></a>`;
+ const oe=$("#stats .odo");if(oe){odo(oe,left,window._introOK?shown:null);shown=left}
 }
 function render(){
  stats();
@@ -50,7 +65,7 @@ function drawAnn(){
  $("#ann").innerHTML=D.ann.filter(a=>filt=="All"||a.t==filt).map(a=>`<article class="box">${annHTML(a)}${a.by?`<p style="font-size:14px;font-weight:600;margin-top:6px">Posted by ${esc(a.by)}</p>`:""}</article>`).join("")||'<p class="mut">No announcements yet.</p>';
 }
 document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){filt=c.dataset.c;drawAnn()}});
-document.addEventListener("change",e=>{if(e.target.matches(".cb input")){store[e.target.dataset.id]=e.target.checked;save();render();drawCal()}});
+document.addEventListener("change",e=>{if(e.target.matches(".cb input")){store[e.target.dataset.id]=e.target.checked;const tid=e.target.dataset.id,ck=e.target.checked;save();render();drawCal();if(ck)document.querySelectorAll(".cb input").forEach(i=>{if(i.dataset.id===tid)i.classList.add("pop")})}});
 let cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=null;
 function drawCal(){
  $("#mt").textContent=new Date(cy,cm,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
@@ -64,10 +79,11 @@ function drawCal(){
  const und=sel?[]:EVS().filter(e=>!e.d);
  $("#de").innerHTML=(list.length?list.map(evHTML).join(""):(und.length?"":'<p class="mut" style="margin-top:12px">Nothing scheduled.</p>'))+(und.length?'<h3 style="margin:18px 0 4px">No date</h3>'+und.map(evHTML).join(""):"");
 }
-$("#cal").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(b){sel=sel==b.dataset.d?null:b.dataset.d;drawCal()}});
+$("#cal").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(b){sel=sel==b.dataset.d?null:b.dataset.d;const de=$("#de");de.classList.add("swap");clearTimeout(window._sw);window._sw=setTimeout(()=>de.classList.remove("swap"),420);drawCal()}});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g){const i=g.dataset.goto;cy=+i.slice(0,4);cm=+i.slice(5,7)-1;sel=i;drawCal()}});
-$("#prev").onclick=()=>{cm--;if(cm<0){cm=11;cy--}sel=null;drawCal()};
-$("#next").onclick=()=>{cm++;if(cm>11){cm=0;cy++}sel=null;drawCal()};
+const slide=c=>{const el=$("#cal");el.classList.remove("sl-p","sl-n");void el.offsetWidth;el.classList.add(c)};
+$("#prev").onclick=()=>{cm--;if(cm<0){cm=11;cy--}sel=null;slide("sl-p");drawCal()};
+$("#next").onclick=()=>{cm++;if(cm>11){cm=0;cy++}sel=null;slide("sl-n");drawCal()};
 
 // ---- class schedule (weekly, repeats automatically; Lab A / Lab B) ----
 const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],DAYS=[1,2,3,4,5,6];
@@ -111,8 +127,10 @@ $("#sprev").onclick=()=>{scm--;if(scm<0){scm=11;scy--}drawSched()};
 $("#snext").onclick=()=>{scm++;if(scm>11){scm=0;scy++}drawSched()};
 setInterval(()=>{stats();if($("#schedule").classList.contains("on"))drawSched()},60000);
 function route(){let id=(location.hash||"#home").slice(1);if(id=="calendar")id="todo";if(id=="reminders")id="tobring";const ok=["home","announcements","schedule","todo","tobring"].includes(id)?id:"home";
- document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==ok));
+ document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("on",v.id==ok);v.classList.remove("enter")});
+ const av=$("#"+ok);av.classList.add("enter");clearTimeout(window._en);window._en=setTimeout(()=>av.classList.remove("enter"),900);
  document.querySelectorAll(".nl").forEach(a=>{if(a.getAttribute("href")=="#"+ok)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(ok=="home"&&window._rdy){shown=null;stats()}
  window.scrollTo(0,0)}
 addEventListener("hashchange",route);
 const q=$("#quiz"),okUrl=u=>/^https?:\/\//i.test(u||"");
@@ -160,4 +178,4 @@ async function loadRemote(){
  (async function loop(){await window.introDone;for(;;){l[0].textContent=l[1].textContent="";place(0);await wait(700);
   for(let i=0;i<2;i++){for(const ch of T[i]){l[i].textContent+=ch;place(i);press();await wait(85+Math.random()*60)}await wait(i?2800:500);if(!i)place(1)}}})();
 })();
-render();drawCal();drawSched();route();setQuiz();loadRemote();
+render();drawCal();drawSched();route();setQuiz();loadRemote();window._rdy=1;
