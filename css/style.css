@@ -296,3 +296,13 @@ article.box:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}
 /* light/dark switch fades instead of snapping (class is only on for ~0.4s after pressing the toggle) */
 html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,fill .35s ease!important}
 @media (prefers-reduced-motion:reduce){.swap>*,#sd-t.swap,#dt.swap,#scal.swap .day .cn,.day.sel.pk,#chips.pk .chip,#labs.pk .chip,#scal.sl-n,#scal.sl-p,.view.enter .notice,.view.enter .wk,#toast{animation:none!important}article.box:hover{transform:none}}
+
+/* ============ "New" badges on the tabs ============ */
+.nl{position:relative}
+.bdg{position:absolute;display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:999px;background:var(--exm);color:#fff;border:2px solid var(--card);font:800 11px/1 Inter,system-ui,sans-serif;pointer-events:none;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.bdg[hidden]{display:none}
+.links .bdg{top:-6px;right:-4px}
+.tabs .bdg{top:0;right:calc(50% - 26px)}
+.bdg.in{animation:bdgin .4s var(--ease)}
+@keyframes bdgin{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bdg.in{animation:none!important}}

@@ -59,7 +59,7 @@ function render(){
  const up=EVS().filter(e=>endOf(e)>=todayISO()&&!store[eid(e)]&&!(ddOf(e)&&ddOf(e)==endOf(e)&&endOf(e)==todayISO()&&dtOf(e)&&String(dtOf(e)).slice(0,5)<(pad(new Date().getHours())+":"+pad(new Date().getMinutes())))).slice(0,4);$("#h-ev").innerHTML=up.length?up.map(evHTML).join(""):'<p class="mut">All caught up!</p>';
  $("#h-rem").innerHTML=D.rem.filter(r=>!store[r.id]).slice(0,3).map(remHTML).join("")||'<p class="mut">All set!</p>';
  $("#r1").innerHTML=D.rem.map(remHTML).join("")||'<p class="mut">Nothing to bring or prepare yet.</p>';
- drawAnn();
+ drawAnn();updateBadges();
 }
 let filt="All";
 function drawAnn(){
@@ -123,23 +123,47 @@ function drawSched(){
  $("#sw").innerHTML=DAYS.map(d=>{const l=all.filter(c=>c.day==d);return `<div class="wk ${d==td?"tdy":""}"><b>${DAYN[d].slice(0,3)}</b><div>${l.length?l.map(c=>`<p><span class="mut">${fmtT(c.s)}</span> ${esc(c.h)}${c.lab!="all"?` <span class="tag g">Lab ${c.lab}</span>`:""}</p>`).join(""):'<p class="mut">No classes</p>'}</div></div>`}).join("");
 }
 document.addEventListener("click",e=>{
- const l=e.target.closest("[data-lab]");if(l){lab=l.dataset.lab;try{localStorage.setItem("bsit-lab",lab)}catch(_){}drawSched();stats();swapEl("#sd");swapEl("#sd-t");swapEl("#sw");swapEl("#scal");pkEl("#labs");return}
+ const l=e.target.closest("[data-lab]");if(l){lab=l.dataset.lab;try{localStorage.setItem("bsit-lab",lab)}catch(_){}drawSched();stats();swapEl("#sd");swapEl("#sd-t");swapEl("#sw");swapEl("#scal");pkEl("#labs");updateBadges();return}
  const d=e.target.closest("[data-sd]");if(d){const was=ssel;ssel=d.dataset.sd;drawSched();if(ssel!=was){swapEl("#sd");swapEl("#sd-t")}pkEl("#scal .day.sel")}});
 $("#sprev").onclick=()=>{scm--;if(scm<0){scm=11;scy--}slide("sl-p","#scal");drawSched()};
 $("#snext").onclick=()=>{scm++;if(scm>11){scm=0;scy++}slide("sl-n","#scal");drawSched()};
 setInterval(()=>{stats();if($("#schedule").classList.contains("on"))drawSched()},60000);
+// ---- "new" badges on the tabs: red circle + how many things were added/changed since you last opened that page ----
+const SEEN_K="bsit-seen";let seen=null,dataReady=!window.SB||!!localStorage.getItem("bsit-cache");
+try{seen=JSON.parse(localStorage.getItem(SEEN_K)||"null")}catch(e){}
+const secItems=()=>{const t=todayISO();return{
+ announcements:D.ann.map(a=>["a"+a.d+"|"+a.h+"|"+(a.tm||""),"all"]),
+ schedule:[...D.cx.filter(x=>x.d>=t).map(x=>["x"+x.d+"|"+x.h+"|"+x.lab,x.lab]),...D.ch.filter(x=>x.d>=t).map(x=>["c"+x.d+"|"+x.h+"|"+x.lab+"|"+x.s+"|"+x.e+"|"+(x.r||""),x.lab]),...D.sp.filter(x=>x.e>=t).map(x=>["s"+x.s+"|"+x.e+"|"+x.lab,x.lab])],
+ todo:D.ev.filter(e=>endOf(e)>=t).map(e=>[eid(e),"all"]),
+ tobring:D.rem.map(r=>["r"+r.id,"all"])}};
+const saveSeen=()=>{try{localStorage.setItem(SEEN_K,JSON.stringify(seen))}catch(e){}};
+const markSeen=sec=>{if(!secItems()[sec])return;seen[sec]=secItems()[sec].map(x=>x[0]);saveSeen()};
+(function(){document.querySelectorAll(".nl").forEach(a=>{const h=(a.getAttribute("href")||"").slice(1);if(h&&h!="home"){const b=document.createElement("span");b.className="bdg";b.dataset.s=h;b.hidden=true;a.appendChild(b)}})})();
+function updateBadges(){
+ if(!dataReady)return;
+ const it=secItems(),cur=(document.querySelector(".view.on")||{}).id;
+ if(!seen){seen={};for(const k in it)seen[k]=it[k].map(x=>x[0]);saveSeen()} // first visit: nothing counts as new
+ for(const sec in it){
+  let n=0;
+  if(sec==cur){if(it[sec].some(x=>!(seen[sec]||[]).includes(x[0])))markSeen(sec)}
+  else{const set=new Set(seen[sec]||[]);n=it[sec].filter(x=>!set.has(x[0])&&(x[1]=="all"||x[1]==lab)).length}
+  document.querySelectorAll('.bdg[data-s="'+sec+'"]').forEach(b=>{
+   if(n){const v=n>9?"9+":String(n);if(b.textContent!==v){b.textContent=v;b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}b.setAttribute("aria-label",n+" new");b.hidden=false}
+   else{b.hidden=true;b.textContent="";b.classList.remove("in")}})}
+}
 function route(){if(typeof rollShown!=="undefined"&&(location.hash||"#home")==="#home"){rollShown=null;stats()}let id=(location.hash||"#home").slice(1);if(id=="calendar")id="todo";if(id=="reminders")id="tobring";const ok=["home","announcements","schedule","todo","tobring"].includes(id)?id:"home";
  document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("on",v.id==ok);v.classList.remove("enter")});
  const av=$("#"+ok);av.classList.add("enter");clearTimeout(window._en);window._en=setTimeout(()=>av.classList.remove("enter"),900);
  document.querySelectorAll(".nl").forEach(a=>{if(a.getAttribute("href")=="#"+ok)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- window.scrollTo(0,0)}
+ if(seen&&dataReady)markSeen(ok=="home"?"":ok);window.scrollTo(0,0);updateBadges()}
 addEventListener("hashchange",route);
 const q=$("#quiz"),okUrl=u=>/^https?:\/\//i.test(u||"");
 function setQuiz(){if(okUrl(D.quiz)){q.href=D.quiz;q.target="_blank";q.rel="noopener"}else{q.href="#home";q.removeAttribute("target");q.removeAttribute("rel")}}
 q.addEventListener("click",e=>{if(!okUrl(D.quiz)){e.preventDefault();const t=$("#toast");t.textContent="Mock quiz link coming soon!";t.style.display="block";setTimeout(()=>t.style.display="none",2200)}});
 // ---- load live content from Supabase (falls back to js/data.js if not connected) ----
+let lastLoad=Date.now();
 async function loadRemote(){
- if(!window.SB)return;
+ if(!window.SB)return;lastLoad=Date.now();
  try{
   const [a,e,r,s,cx,ch,sp]=await Promise.all([
    SB.from("announcements").select("*").order("posted_on",{ascending:false}).order("id",{ascending:false}),
@@ -159,9 +183,11 @@ async function loadRemote(){
   D.sp=sp.error?[]:sp.data.map(x=>({s:x.start_date,e:x.end_date,lab:x.lab,note:x.note}));
   D.quiz=(s.data[0]&&s.data[0].value)||QUIZ_URL;
   try{localStorage.setItem("bsit-cache",JSON.stringify({ann:D.ann,ev:D.ev,rem:D.rem,cx:D.cx,ch:D.ch,sp:D.sp,quiz:D.quiz}))}catch(_){}
-  render();drawCal();drawSched();setQuiz();
+  dataReady=true;render();drawCal();drawSched();setQuiz();
  }catch(err){console.warn("Could not load live content:",err)}
 }
+// coming back to the tab after a while: check for new posts/changes
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>60000)loadRemote()});
 // ---- pixel mascot: types with both hands ----
 (function(){
  const ns="http://www.w3.org/2000/svg",kg=$("#keys");
