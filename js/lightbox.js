@@ -1,7 +1,7 @@
 // Announcements: click a card -> it pops up big in the middle (the "main attraction"). X / Esc / click outside closes it.
 // Inside the pop-up, click a picture -> it zooms even bigger. All animations grow from / shrink back to where they came from.
 (function(){
- var root=document.documentElement,pop=null,popCard=null,img=null,imgThumb=null,busy=false,ibusy=false,T=400;
+ var root=document.documentElement,pop=null,popCard=null,img=null,imgThumb=null,busy=false,ibusy=false,T=560;
  function lock(on){
   if(on){var sw=innerWidth-root.clientWidth;root.classList.add("lbo");if(sw>0)root.style.paddingRight=sw+"px"}
   else if(!pop&&!img){root.classList.remove("lbo");root.style.paddingRight=""}
@@ -62,7 +62,7 @@
   var r=src&&document.body.contains(src)?src.getBoundingClientRect():null;
   bg.classList.remove("on");
   if(r&&onScreen(r)){var d=shift(r),W=parseFloat(im.style.width),H=parseFloat(im.style.height);im.style.transform="translate("+d.dx+"px,"+d.dy+"px) scale("+r.width/W+","+r.height/H+")"}
-  else{im.style.transition="opacity .3s ease,transform .3s ease";im.style.opacity="0";im.style.transform="scale(.96)"}
+  else{im.style.transition="opacity .45s cubic-bezier(.65,0,.35,1),transform .45s cubic-bezier(.65,0,.35,1)";im.style.opacity="0";im.style.transform="scale(.96)"}
   setTimeout(function(){if(src)src.style.visibility="";bg.remove();img=null;imgThumb=null;ibusy=false},T-40);
  }
 
