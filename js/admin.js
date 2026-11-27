@@ -35,8 +35,9 @@ const TABS={
    {k:"event_time",l:"Time (optional)",t:"time"},
    {k:"kind",l:"Kind",t:"select",o:[["ev","Activity (blue)"],["gc","GCR Activity (yellow)"],["qz","Quiz (green)"],["ex","Exam (red)"],["pj","Project (purple)"]],def:"ev"},
    {k:"title",l:"Title",t:"text",req:1},
-   {k:"deadline_date",l:"Deadline (optional)",t:"date"}],
-  row:r=>`<span class="tag ${({ev:"b",gc:"y",dl:"y",qz:"g",pj:"p"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",pj:"Project"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}${r.deadline_date?" · Deadline "+fmt(r.deadline_date):""}</p>`},
+   {k:"deadline_date",l:"Deadline (optional)",t:"date"},
+   {k:"deadline_time",l:"Deadline time (optional)",t:"time"}],
+  row:r=>`<span class="tag ${({ev:"b",gc:"y",dl:"y",qz:"g",pj:"p"})[r.kind]||""}">${fmt(r.event_date)}</span><h3>${esc(r.title)}</h3><p class="mut sm-t">${({ev:"Activity",gc:"GCR Activity",dl:"GCR Activity",qz:"Quiz",ex:"Exam",pj:"Project"})[r.kind]||"Activity"}${r.event_time?" · "+fmtT(r.event_time):""}${r.deadline_date?" · Deadline "+fmt(r.deadline_date)+(r.deadline_time?" "+fmtT(r.deadline_time):""):""}</p>`},
  cancellations:{label:"Cancelled classes",one:"class cancellation",
   order:q=>q.order("cancel_date",{ascending:false}),
   fields:[
