@@ -46,3 +46,11 @@ js/hub-splash-arrive.js is loaded first in index.html. When someone presses "BSI
 
 LIGHT / DARK TOGGLE
 js/theme.js + the "Light / dark toggle button" block at the bottom of css/style.css. The site follows the device theme until someone presses the sun/moon button; after that their choice is remembered on that device.
+
+SECURITY (what protects the site)
+- The real lock is the database: everyone can only READ; only the admin login can add/edit/delete (RLS in supabase/setup.sql). Anything typed in someone's browser console only changes THEIR OWN screen (ticks, lab choice), never the real data or other students' screens.
+- Run supabase/migration-harden.sql once in the SQL Editor (removes any write rights from the public role, adds size limits, only allows real http(s) links for the quiz URL).
+- vercel.json adds browser security headers (Content-Security-Policy, no framing, nosniff, HTTPS only). Deploy the whole folder so Vercel picks it up.
+- The Supabase library is now served from js/vendor/ (no CDN, can't be swapped under you). To update it: replace that file and the <script src> in index.html + admin.html.
+- If you add a new inline <script> or load anything from a new website, the CSP in vercel.json will block it until you allow it there.
+- Supabase dashboard: Authentication > turn OFF "Allow new users to sign up"; use a long unique admin password; never put the secret/service_role key anywhere in this folder.

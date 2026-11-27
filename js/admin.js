@@ -26,7 +26,7 @@ const TABS={
    {k:"posted_time",l:"Time posted",t:"time",def:nowT},
    {k:"title",l:"Title",t:"text",req:1},
    {k:"body",l:"Details",t:"textarea"},
-   {k:"posted_by",l:"Posted by",t:"text",ph:"Officer / Instructor"}],
+   {k:"posted_by",l:"Posted by",t:"select",req:1,o:[["","Choose who is posting…"],...["Azraell Alimusa","Austin Garcia","Shane Valdez","Norhan Abdullatif","Vergil Gaspar"].map(n=>[n,n])]}],
   row:r=>`<span class="tag ${{Important:"",Class:"b",Event:"g"}[r.type]||""}">${esc(r.type)}</span> <span class="mut sm-t">${fmt(r.posted_on)}${r.posted_time?" · "+fmtT(r.posted_time):""}</span><h3>${esc(r.title)}</h3>${r.body?`<p class="mut">${esc(r.body)}</p>`:""}${r.posted_by?`<p class="sm-t"><b>${esc(r.posted_by)}</b></p>`:""}`},
  events:{label:"To-do",one:"to-do item",
   order:q=>q.order("event_date"),
@@ -123,7 +123,7 @@ async function load(){
 function fieldHTML(f,v){
  const id="f-"+f.k,val=v==null?"":(f.t==="time"?String(v).slice(0,5):v);
  let c;
- if(f.t==="select")c=`<select id="${id}">${f.o.map(([ov,ol])=>`<option value="${esc(ov)}" ${String(val)===ov?"selected":""}>${esc(ol)}</option>`).join("")}</select>`;
+ if(f.t==="select")c=`<select id="${id}">${(val&&!f.o.some(x=>x[0]===String(val))?[...f.o,[String(val),String(val)]]:f.o).map(([ov,ol])=>`<option value="${esc(ov)}" ${String(val)===ov?"selected":""}>${esc(ol)}</option>`).join("")}</select>`;
  else if(f.t==="textarea")c=`<textarea id="${id}">${esc(val)}</textarea>`;
  else c=`<input id="${id}" type="${f.t}" value="${esc(val)}" ${f.ph?`placeholder="${esc(f.ph)}"`:""}>`;
  return `<div class="fld"><label for="${id}">${f.l}${f.req?" *":""}</label>${c}</div>`;
